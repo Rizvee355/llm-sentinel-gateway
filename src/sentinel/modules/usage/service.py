@@ -386,7 +386,7 @@ class UsageAndPricingService:
 
         if session is not None:
             return _insert(session)
-        with self._db.session() as own_session:
+        with self._db.immediate_transaction() as own_session:
             return _insert(own_session)
 
     def list_usage(

@@ -230,82 +230,89 @@ class AuthService:
             )
             raise AuthenticationError("Invalid gateway API key")
 
+        # Step 1: Pure read-only lookup (concurrent reads never block each other under WAL).
         with self._db.session() as session:
             record = session.scalar(
                 select(GatewayApiKeyModel).where(GatewayApiKeyModel.key_prefix == prefix)
             )
-            if record is None or not verify_api_key(raw_key, record.key_hash, pepper=self._pepper):
-                self._audit.record(
-                    event_type="auth.client.failed",
-                    actor_type="client",
-                    outcome="denied",
-                    request_id=request_id,
-                    metadata={"reason": "unknown_or_mismatched_key"},
-                )
-                raise AuthenticationError("Invalid gateway API key")
+            user = session.get(GatewayUserModel, record.user_id) if record is not None else None
 
-            if record.is_revoked:
-                self._audit.record(
-                    event_type="auth.client.failed",
-                    actor_type="client",
-                    actor_id=record.id,
-                    outcome="denied",
-                    request_id=request_id,
-                    metadata={"reason": "key_revoked", "key_prefix": record.key_prefix},
-                    session=session,
-                )
-                raise AuthenticationError("Gateway API key has been revoked")
-
-            now = datetime.now(UTC)
-            expires_at = _as_utc(record.expires_at)
-            if expires_at is not None and expires_at <= now:
-                self._audit.record(
-                    event_type="auth.client.failed",
-                    actor_type="client",
-                    actor_id=record.id,
-                    outcome="denied",
-                    request_id=request_id,
-                    metadata={"reason": "key_expired", "key_prefix": record.key_prefix},
-                    session=session,
-                )
-                raise AuthenticationError("Gateway API key has expired")
-
-            user = session.get(GatewayUserModel, record.user_id)
-            if user is None or not user.is_active:
-                raise AuthenticationError("Gateway user account is inactive")
-
-            scopes = frozenset(json.loads(record.scopes_json))
-            allowed_models = (
-                frozenset(json.loads(record.allowed_models_json))
-                if record.allowed_models_json is not None
-                else None
+        if record is None or not verify_api_key(raw_key, record.key_hash, pepper=self._pepper):
+            self._audit.record(
+                event_type="auth.client.failed",
+                actor_type="client",
+                outcome="denied",
+                request_id=request_id,
+                metadata={"reason": "unknown_or_mismatched_key"},
             )
+            raise AuthenticationError("Invalid gateway API key")
 
-            principal = AuthenticatedPrincipal(
-                api_key_id=record.id,
-                user_id=record.user_id,
-                key_prefix=record.key_prefix,
-                key_name=record.name,
-                scopes=scopes,
-                allowed_models=allowed_models,
-                rate_limit_rpm=record.rate_limit_rpm,
-                max_concurrency=record.max_concurrency,
+        if record.is_revoked:
+            self._audit.record(
+                event_type="auth.client.failed",
+                actor_type="client",
+                actor_id=record.id,
+                outcome="denied",
+                request_id=request_id,
+                metadata={"reason": "key_revoked", "key_prefix": record.key_prefix},
             )
+            raise AuthenticationError("Gateway API key has been revoked")
 
-            if required_scope and not principal.has_scope(required_scope):
-                self._audit.record(
-                    event_type="auth.client.forbidden",
-                    actor_type="client",
-                    actor_id=record.id,
-                    outcome="denied",
-                    request_id=request_id,
-                    metadata={"required_scope": required_scope},
-                    session=session,
-                )
-                raise AuthorizationError(f"API key lacks required scope '{required_scope}'")
+        now = datetime.now(UTC)
+        expires_at = _as_utc(record.expires_at)
+        if expires_at is not None and expires_at <= now:
+            self._audit.record(
+                event_type="auth.client.failed",
+                actor_type="client",
+                actor_id=record.id,
+                outcome="denied",
+                request_id=request_id,
+                metadata={"reason": "key_expired", "key_prefix": record.key_prefix},
+            )
+            raise AuthenticationError("Gateway API key has expired")
 
-            record.last_used_at = now
-            return principal
+        if user is None or not user.is_active:
+            raise AuthenticationError("Gateway user account is inactive")
+
+        scopes = frozenset(json.loads(record.scopes_json))
+        allowed_models = (
+            frozenset(json.loads(record.allowed_models_json))
+            if record.allowed_models_json is not None
+            else None
+        )
+
+        principal = AuthenticatedPrincipal(
+            api_key_id=record.id,
+            user_id=record.user_id,
+            key_prefix=record.key_prefix,
+            key_name=record.name,
+            scopes=scopes,
+            allowed_models=allowed_models,
+            rate_limit_rpm=record.rate_limit_rpm,
+            max_concurrency=record.max_concurrency,
+        )
+
+        if required_scope and not principal.has_scope(required_scope):
+            self._audit.record(
+                event_type="auth.client.forbidden",
+                actor_type="client",
+                actor_id=record.id,
+                outcome="denied",
+                request_id=request_id,
+                metadata={"required_scope": required_scope},
+            )
+            raise AuthorizationError(f"API key lacks required scope '{required_scope}'")
+
+        # Step 2: Update last_used_at via BEGIN IMMEDIATE (debounced to 1s to avoid write
+        # serialization overhead during high-concurrency request bursts).
+        last_used = _as_utc(record.last_used_at)
+        if last_used is None or (now - last_used).total_seconds() >= 1.0:
+            with self._db.immediate_transaction() as write_session:
+                key_row = write_session.get(GatewayApiKeyModel, record.id)
+                if key_row is not None:
+                    key_row.last_used_at = now
+
+        return principal
 
     @staticmethod
     def _to_metadata(record: GatewayApiKeyModel) -> ApiKeyMetadata:

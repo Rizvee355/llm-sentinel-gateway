@@ -64,7 +64,6 @@ def create_db_engine(settings: Settings) -> Engine:
             cursor.execute("PRAGMA foreign_keys = ON")
             cursor.execute(f"PRAGMA busy_timeout = {int(settings.sqlite_busy_timeout_ms)}")
             if not is_memory and settings.sqlite_wal_mode:
-                cursor.execute("PRAGMA journal_mode = WAL")
                 cursor.execute("PRAGMA synchronous = NORMAL")
         finally:
             cursor.close()
@@ -75,6 +74,23 @@ def create_db_engine(settings: Settings) -> Engine:
             conn.exec_driver_sql("BEGIN IMMEDIATE")
         else:
             conn.exec_driver_sql("BEGIN")
+
+    if not is_memory and settings.sqlite_wal_mode:
+        # Persist WAL journal mode once in the SQLite file header outside any SQLAlchemy
+        # transaction (SQLite forbids changing journal_mode inside BEGIN) rather than on
+        # every NullPool connection open.
+        try:
+            raw_conn = engine.raw_connection()
+            try:
+                cur = raw_conn.cursor()
+                try:
+                    cur.execute("PRAGMA journal_mode = WAL")
+                finally:
+                    cur.close()
+            finally:
+                raw_conn.close()
+        except Exception:  # noqa: S110 - unavailable/locked DB fails closed on readiness
+            pass
 
     return engine
 

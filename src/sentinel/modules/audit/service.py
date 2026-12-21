@@ -63,7 +63,7 @@ class AuditService:
             session.flush()
             return model.id
 
-        with self._db.session() as own_session:
+        with self._db.immediate_transaction() as own_session:
             own_session.add(model)
             own_session.flush()
             return model.id
