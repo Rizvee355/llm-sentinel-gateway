@@ -15,8 +15,8 @@ This document tracks verified stage progress, exact test commands, known limitat
 | --- | --- | --- | --- |
 | Stage 0 | Environment & spec inspection | Complete | Notion spec read; clean local git repo initialized at `/home/antigravity/llm-sentinel-gateway` |
 | Stage 1 | Repository foundation & CI | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -v` (7 passed) |
-| Stage 2 | Authentication & credential vault | In Progress | Implementing users, API keys, admin auth, external + AES-256-GCM vault |
-| Stage 3 | Provider abstraction & Gemini adapter | Pending | — |
+| Stage 2 | Authentication & credential vault | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -v` (12 passed) |
+| Stage 3 | Provider abstraction & Gemini adapter | In Progress | Defining provider contracts, model capabilities, SSRF allowlists, and Gemini adapter |
 | Stage 4 | Usage ledger & versioned pricing | Pending | — |
 | Stage 5 | Budget policies & atomic reservations | Pending | — |
 | Stage 6 | Rate limiting & admission controls | Pending | — |

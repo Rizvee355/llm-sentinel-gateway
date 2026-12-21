@@ -12,10 +12,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sentinel import __version__
 from sentinel.api.errors import register_exception_handlers
 from sentinel.api.middleware import RequestContextMiddleware
+from sentinel.api.routes.admin import router as admin_router
 from sentinel.api.routes.health import router as health_router
 from sentinel.config import Settings
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.logging import configure_logging, get_logger
+from sentinel.modules.audit import AuditService
+from sentinel.modules.auth import AuthService
+from sentinel.modules.credentials import build_credential_resolver
 
 logger = get_logger(__name__)
 
@@ -26,6 +30,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(resolved_settings)
 
     db_manager = DatabaseManager(resolved_settings)
+    audit_service = AuditService(db_manager)
+    auth_service = AuthService(db_manager, resolved_settings, audit_service)
+    credential_resolver = build_credential_resolver(resolved_settings, db_manager, audit_service)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -53,6 +60,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.settings = resolved_settings
     app.state.db = db_manager
+    app.state.audit_service = audit_service
+    app.state.auth_service = auth_service
+    app.state.credential_resolver = credential_resolver
 
     app.add_middleware(
         RequestContextMiddleware,
@@ -70,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(health_router)
+    app.include_router(admin_router)
 
     return app
 
