@@ -123,3 +123,84 @@ class ProviderCredentialModel(Base):
         UniqueConstraint("provider", "label", name="uq_provider_credentials_provider_label"),
         Index("ix_provider_credentials_provider", "provider"),
     )
+
+
+class PricingVersionModel(Base):
+    """Immutable versioned model pricing records with provenance and effective timestamps.
+
+    Updating a model's price creates a new version row rather than mutating history,
+    preserving exact historical reconciliation for prior usage records.
+    All prices are integer micro-USD per 1,000,000 tokens (1 USD = 1_000_000 micro-USD).
+    """
+
+    __tablename__ = "pricing_versions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    unit: Mapped[str] = mapped_column(String(32), nullable=False, default="per_1m_tokens")
+    input_price_per_million_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    output_price_per_million_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    source: Mapped[str] = mapped_column(String(512), nullable=False)
+    effective_from: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "provider", "model_id", "version", name="uq_pricing_versions_provider_model_ver"
+        ),
+        Index("ix_pricing_versions_lookup", "provider", "model_id", "is_active"),
+    )
+
+
+class UsageRecordModel(Base):
+    """Auditable ledger separating estimate, reservation, reported usage, and reconciled cost."""
+
+    __tablename__ = "usage_records"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("gateway_users.id", ondelete="RESTRICT"), nullable=False
+    )
+    api_key_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("gateway_api_keys.id", ondelete="RESTRICT"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    pricing_version_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("pricing_versions.id", ondelete="RESTRICT"), nullable=True
+    )
+    reservation_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    outcome: Mapped[str] = mapped_column(String(32), nullable=False)
+    billing_certainty: Mapped[str] = mapped_column(String(32), nullable=False)
+    estimated_input_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    estimated_output_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    estimated_cost_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    reserved_cost_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    reported_prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reported_completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reported_total_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reconciled_cost_micro_usd: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    attempts_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    routing_decision_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+    __table_args__ = (
+        Index("ix_usage_records_created_at", "created_at"),
+        Index("ix_usage_records_user_created", "user_id", "created_at"),
+        Index("ix_usage_records_key_created", "api_key_id", "created_at"),
+        Index("ix_usage_records_request_id", "request_id"),
+    )

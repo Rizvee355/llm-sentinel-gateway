@@ -324,3 +324,157 @@ async def list_audit_events(
         )
         for e in audit.list_events(event_type=event_type, request_id=request_id, limit=limit)
     ]
+
+
+class RegisterPricingRequest(BaseModel):
+    provider: ProviderId
+    model_id: str = Field(min_length=1, max_length=128)
+    input_price_per_million_micro_usd: int = Field(ge=0)
+    output_price_per_million_micro_usd: int = Field(ge=0)
+    source: str = Field(min_length=1, max_length=512)
+    currency: str = "USD"
+
+
+class PricingVersionResponse(BaseModel):
+    id: str
+    provider: str
+    model_id: str
+    version: int
+    currency: str
+    unit: str
+    input_price_per_million_micro_usd: int
+    output_price_per_million_micro_usd: int
+    source: str
+    effective_from: datetime
+    effective_to: datetime | None
+    is_active: bool
+    created_at: datetime
+
+
+class UsageRecordResponse(BaseModel):
+    id: str
+    request_id: str
+    user_id: str
+    api_key_id: str
+    provider: str
+    model_id: str
+    pricing_version_id: str | None
+    reservation_id: str | None
+    outcome: str
+    billing_certainty: str
+    estimated_input_tokens: int
+    estimated_output_tokens: int
+    estimated_cost_micro_usd: int
+    reserved_cost_micro_usd: int
+    reported_prompt_tokens: int | None
+    reported_completion_tokens: int | None
+    reported_total_tokens: int | None
+    reconciled_cost_micro_usd: int | None
+    latency_ms: int | None
+    attempts_count: int
+    routing_decision: dict[str, Any]
+    created_at: datetime
+
+
+@router.post("/pricing", response_model=PricingVersionResponse, status_code=status.HTTP_201_CREATED)
+async def register_pricing(
+    payload: RegisterPricingRequest,
+    request: Request,
+) -> PricingVersionResponse:
+    usage_service = request.app.state.usage_service
+    pv = usage_service.register_pricing(
+        provider=payload.provider,
+        model_id=payload.model_id,
+        input_price_per_million_micro_usd=payload.input_price_per_million_micro_usd,
+        output_price_per_million_micro_usd=payload.output_price_per_million_micro_usd,
+        source=payload.source,
+        currency=payload.currency,
+        request_id=get_request_id(request),
+    )
+    return PricingVersionResponse(
+        id=pv.id,
+        provider=pv.provider,
+        model_id=pv.model_id,
+        version=pv.version,
+        currency=pv.currency,
+        unit=pv.unit,
+        input_price_per_million_micro_usd=pv.input_price_per_million_micro_usd,
+        output_price_per_million_micro_usd=pv.output_price_per_million_micro_usd,
+        source=pv.source,
+        effective_from=pv.effective_from,
+        effective_to=pv.effective_to,
+        is_active=pv.is_active,
+        created_at=pv.created_at,
+    )
+
+
+@router.get("/pricing", response_model=list[PricingVersionResponse])
+async def list_pricing(
+    request: Request,
+    provider: ProviderId | None = None,
+    active_only: bool = True,
+) -> list[PricingVersionResponse]:
+    usage_service = request.app.state.usage_service
+    return [
+        PricingVersionResponse(
+            id=pv.id,
+            provider=pv.provider,
+            model_id=pv.model_id,
+            version=pv.version,
+            currency=pv.currency,
+            unit=pv.unit,
+            input_price_per_million_micro_usd=pv.input_price_per_million_micro_usd,
+            output_price_per_million_micro_usd=pv.output_price_per_million_micro_usd,
+            source=pv.source,
+            effective_from=pv.effective_from,
+            effective_to=pv.effective_to,
+            is_active=pv.is_active,
+            created_at=pv.created_at,
+        )
+        for pv in usage_service.list_pricing(provider=provider, active_only=active_only)
+    ]
+
+
+@router.get("/usage", response_model=list[UsageRecordResponse])
+async def list_usage(
+    request: Request,
+    user_id: str | None = None,
+    api_key_id: str | None = None,
+    provider: str | None = None,
+    outcome: str | None = None,
+    limit: int = 100,
+) -> list[UsageRecordResponse]:
+    usage_service = request.app.state.usage_service
+    return [
+        UsageRecordResponse(
+            id=u.id,
+            request_id=u.request_id,
+            user_id=u.user_id,
+            api_key_id=u.api_key_id,
+            provider=u.provider,
+            model_id=u.model_id,
+            pricing_version_id=u.pricing_version_id,
+            reservation_id=u.reservation_id,
+            outcome=u.outcome,
+            billing_certainty=u.billing_certainty,
+            estimated_input_tokens=u.estimated_input_tokens,
+            estimated_output_tokens=u.estimated_output_tokens,
+            estimated_cost_micro_usd=u.estimated_cost_micro_usd,
+            reserved_cost_micro_usd=u.reserved_cost_micro_usd,
+            reported_prompt_tokens=u.reported_prompt_tokens,
+            reported_completion_tokens=u.reported_completion_tokens,
+            reported_total_tokens=u.reported_total_tokens,
+            reconciled_cost_micro_usd=u.reconciled_cost_micro_usd,
+            latency_ms=u.latency_ms,
+            attempts_count=u.attempts_count,
+            routing_decision=u.routing_decision,
+            created_at=u.created_at,
+        )
+        for u in usage_service.list_usage(
+            user_id=user_id,
+            api_key_id=api_key_id,
+            provider=provider,
+            outcome=outcome,
+            limit=limit,
+        )
+    ]
