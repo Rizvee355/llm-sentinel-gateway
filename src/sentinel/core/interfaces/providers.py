@@ -1,0 +1,105 @@
+"""Typed provider adapter contracts, normalized requests/responses, and stream chunks."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
+
+from sentinel.core.exceptions import ProviderError
+from sentinel.core.interfaces.credentials import ResolvedCredential
+from sentinel.core.models import ModelCapabilities, ProviderId, TokenUsage
+
+
+@dataclass(frozen=True, slots=True)
+class ChatMessage:
+    role: Literal["system", "user", "assistant", "tool"]
+    content: str
+    name: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NormalizedChatRequest:
+    """Provider-agnostic chat completion request with explicit extension escape hatch."""
+
+    model: str
+    messages: tuple[ChatMessage, ...]
+    max_tokens: int
+    temperature: float | None = None
+    top_p: float | None = None
+    stop: tuple[str, ...] = ()
+    stream: bool = False
+    tools: list[dict[str, Any]] | None = None
+    provider_extensions: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class NormalizedChatResponse:
+    """Provider-agnostic non-streaming chat completion response."""
+
+    id: str
+    provider: ProviderId
+    model: str
+    content: str
+    finish_reason: str
+    usage: TokenUsage
+    latency_ms: int
+    raw_provider_metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class NormalizedStreamChunk:
+    """Provider-agnostic incremental streaming event."""
+
+    id: str
+    provider: ProviderId
+    model: str
+    delta_content: str
+    finish_reason: str | None = None
+    usage: TokenUsage | None = None
+    is_final: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderHealthStatus:
+    provider: ProviderId
+    configured: bool
+    detail: str
+
+
+class ProviderAdapter(Protocol):
+    """Common interface implemented by Gemini, OpenRouter, and AWS Bedrock adapters."""
+
+    @property
+    def provider_id(self) -> ProviderId: ...
+
+    async def generate(
+        self,
+        request: NormalizedChatRequest,
+        credentials: ResolvedCredential,
+        *,
+        timeout_seconds: float,
+    ) -> NormalizedChatResponse: ...
+
+    def stream(
+        self,
+        request: NormalizedChatRequest,
+        credentials: ResolvedCredential,
+        *,
+        timeout_seconds: float,
+    ) -> AsyncIterator[NormalizedStreamChunk]: ...
+
+    def get_model_metadata(self, model_id: str) -> ModelCapabilities | None: ...
+
+    def list_models(self) -> list[ModelCapabilities]: ...
+
+    def normalize_error(
+        self,
+        error: Exception,
+        *,
+        dispatch_confirmed: bool = False,
+    ) -> ProviderError: ...
+
+    def normalize_usage(self, raw_payload: dict[str, Any]) -> TokenUsage: ...
+
+    def health_check(self) -> ProviderHealthStatus: ...
