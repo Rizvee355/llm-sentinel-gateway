@@ -1,0 +1,87 @@
+"""Application factory and composition root for LLM Sentinel Gateway."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from sentinel import __version__
+from sentinel.api.errors import register_exception_handlers
+from sentinel.api.middleware import RequestContextMiddleware
+from sentinel.api.routes.health import router as health_router
+from sentinel.config import Settings
+from sentinel.infrastructure.database import DatabaseManager
+from sentinel.infrastructure.logging import configure_logging, get_logger
+
+logger = get_logger(__name__)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Construct and wire the FastAPI application without side effects at import time."""
+    resolved_settings = settings if settings is not None else Settings()
+    configure_logging(resolved_settings)
+
+    db_manager = DatabaseManager(resolved_settings)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        logger.info(
+            "gateway_starting",
+            version=__version__,
+            env=resolved_settings.env,
+            credential_mode=resolved_settings.credential_mode,
+        )
+        yield
+        logger.info("gateway_stopping")
+        db_manager.dispose()
+
+    app = FastAPI(
+        title="LLM Sentinel Gateway",
+        version=__version__,
+        description=(
+            "Self-hosted, BYOK multi-provider LLM gateway focused on deterministic routing, "
+            "transparent usage accounting, and enforceable gateway-side budget admission controls."
+        ),
+        lifespan=lifespan,
+        docs_url="/docs" if resolved_settings.env != "production" else None,
+        redoc_url=None,
+    )
+
+    app.state.settings = resolved_settings
+    app.state.db = db_manager
+
+    app.add_middleware(
+        RequestContextMiddleware,
+        max_body_bytes=resolved_settings.max_request_body_bytes,
+    )
+
+    if resolved_settings.cors_allowed_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=resolved_settings.cors_allowed_origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Admin-Key"],
+        )
+
+    register_exception_handlers(app)
+    app.include_router(health_router)
+
+    return app
+
+
+def cli() -> None:
+    """Run the gateway with uvicorn (single worker required for SQLite MVP)."""
+    settings = Settings()
+    uvicorn.run(
+        "sentinel.main:create_app",
+        factory=True,
+        host=settings.host,
+        port=settings.port,
+        workers=1,
+        log_config=None,
+    )

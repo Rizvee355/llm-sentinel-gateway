@@ -1,0 +1,37 @@
+services:
+  sentinel-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: llm-sentinel-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SENTINEL_HOST: "0.0.0.0"
+      SENTINEL_PORT: "8000"
+      SENTINEL_DATABASE_URL: "sqlite:////data/sentinel.db"
+      SENTINEL_SQLITE_WAL_MODE: "true"
+      SENTINEL_LOG_FORMAT: "json"
+      SENTINEL_LOG_PROMPT_CONTENT: "false"
+    volumes:
+      - sentinel_data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sentinel_data:

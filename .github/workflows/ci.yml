@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: Lint, Type Check, Security & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install locked dependencies
+        run: uv sync --frozen --dev
+
+      - name: Ruff lint
+        run: uv run ruff check src tests migrations
+
+      - name: Ruff format check
+        run: uv run ruff format --check src tests migrations
+
+      - name: Pyright type check
+        run: uv run pyright
+
+      - name: Run pytest suite with coverage
+        run: uv run pytest -m "not live" --cov=sentinel --cov-report=term-missing
+
+      - name: Audit Python dependencies for known vulnerabilities
+        run: uv run pip-audit --desc
+
+  docker-build:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build container image
+        run: docker build -t llm-sentinel-gateway:ci .

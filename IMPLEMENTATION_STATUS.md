@@ -1,0 +1,35 @@
+# Implementation Status — LLM Sentinel Gateway
+
+This document tracks verified stage progress, exact test commands, known limitations, and unverified external integrations.
+
+## Frozen Architectural Decisions
+- Modular monolith in Python 3.12+ with FastAPI, Pydantic Settings, SQLAlchemy 2.x, Alembic.
+- SQLite-first single-instance persistence (`BEGIN IMMEDIATE`, WAL, `busy_timeout`, `foreign_keys=ON`). No Redis in initial MVP.
+- Dual credential model: `external` (default) + opt-in AES-256-GCM `vault` with external master keys.
+- Providers: Gemini (1st), OpenRouter (2nd), AWS Bedrock (3rd).
+- Fixed-precision integer micro-USD accounting (`1 USD = 1_000_000 micro-USD`).
+
+## Stage Progress
+
+| Stage | Scope | Status | Verification Evidence |
+| --- | --- | --- | --- |
+| Stage 0 | Environment & spec inspection | Complete | Notion spec read; clean local git repo initialized at `/home/antigravity/llm-sentinel-gateway` |
+| Stage 1 | Repository foundation & CI | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -v` (7 passed) |
+| Stage 2 | Authentication & credential vault | In Progress | Implementing users, API keys, admin auth, external + AES-256-GCM vault |
+| Stage 3 | Provider abstraction & Gemini adapter | Pending | — |
+| Stage 4 | Usage ledger & versioned pricing | Pending | — |
+| Stage 5 | Budget policies & atomic reservations | Pending | — |
+| Stage 6 | Rate limiting & admission controls | Pending | — |
+| Stage 7 | Deterministic routing & safe fallback | Pending | — |
+| Stage 8 | OpenRouter & AWS Bedrock adapters | Pending | — |
+| Stage 9 | SSE streaming & operational visibility | Pending | — |
+| Stage 10 | Security hardening & adversarial tests | Pending | — |
+| Stage 11 | Docs, Docker verification & release prep | Pending | — |
+
+## Unverified External Integrations (Live Credentials Required)
+- Live Google Gemini API smoke test: **Not yet run** (requires maintainer's `GEMINI_API_KEY` and explicit approval).
+- Live OpenRouter API smoke test: **Not yet run** (requires maintainer's `OPENROUTER_API_KEY` and explicit approval).
+- Live AWS Bedrock smoke test: **Not yet run** (requires maintainer's IAM credentials and explicit approval).
+
+## Deviations from Specification
+- None.
