@@ -33,6 +33,7 @@ class ChatCompletionRequest(BaseModel):
     stop: str | list[str] | None = None
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
+    response_format: dict[str, Any] | None = None
     provider_extensions: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -50,7 +51,8 @@ async def list_models(
     seen: set[str] = set()
 
     for caps in registry.list_models():
-        qualified = f"{caps.provider.value}:{caps.model_id}"
+        provider_str = str(caps.provider)
+        qualified = f"{provider_str}:{caps.model_id}"
         if not (principal.is_model_allowed(caps.model_id) or principal.is_model_allowed(qualified)):
             continue
         if caps.model_id not in seen:
@@ -60,11 +62,14 @@ async def list_models(
                     "id": caps.model_id,
                     "object": "model",
                     "created": now_ts,
-                    "owned_by": caps.provider.value,
+                    "owned_by": provider_str,
                     "sentinel_capabilities": {
-                        "provider": caps.provider.value,
+                        "provider": provider_str,
                         "supports_streaming": caps.supports_streaming,
                         "supports_tools": caps.supports_tools,
+                        "supports_structured_output": caps.supports_structured_output,
+                        "supports_usage_reporting": caps.supports_usage_reporting,
+                        "supports_model_discovery": caps.supports_model_discovery,
                         "max_context_tokens": caps.max_context_tokens,
                         "max_output_tokens": caps.max_output_tokens,
                     },
@@ -129,6 +134,7 @@ async def create_chat_completion(
         stop=stop_tuple,
         stream=payload.stream,
         tools=payload.tools,
+        response_format=payload.response_format,
         provider_extensions=payload.provider_extensions,
     )
 
@@ -154,14 +160,21 @@ async def create_chat_completion(
     )
     resp = result.response
 
-    usage_obj: dict[str, int] | None = None
+    usage_obj: dict[str, Any] | None = None
     if resp.usage.is_complete:
         usage_obj = {
             "prompt_tokens": resp.usage.prompt_tokens or 0,
             "completion_tokens": resp.usage.completion_tokens or 0,
             "total_tokens": resp.usage.total_tokens or 0,
         }
+        if (
+            resp.usage.cache_creation_input_tokens is not None
+            or resp.usage.cache_read_input_tokens is not None
+        ):
+            usage_obj["cache_creation_input_tokens"] = resp.usage.cache_creation_input_tokens
+            usage_obj["cache_read_input_tokens"] = resp.usage.cache_read_input_tokens
 
+    provider_str = str(resp.provider)
     body: dict[str, Any] = {
         "id": resp.id,
         "object": "chat.completion",
@@ -176,7 +189,7 @@ async def create_chat_completion(
         ],
         "usage": usage_obj,
         "sentinel": {
-            "provider": resp.provider.value,
+            "provider": provider_str,
             "reservation_id": result.reservation_id,
             "pricing_version_id": result.pricing_version_id,
             "reconciled_cost_micro_usd": result.reconciled_cost_micro_usd,
@@ -187,7 +200,7 @@ async def create_chat_completion(
 
     headers = {
         **result.rate_limit_headers.to_http_headers(),
-        "X-Sentinel-Provider": resp.provider.value,
+        "X-Sentinel-Provider": provider_str,
         "X-Sentinel-Model": resp.model,
         "X-Sentinel-Reservation-ID": result.reservation_id,
     }

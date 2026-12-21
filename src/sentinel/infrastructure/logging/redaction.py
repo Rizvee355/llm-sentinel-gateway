@@ -48,8 +48,8 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsgw_[A-Za-z0-9_\-]{8,}\b"),
     # Google Gemini / GCP API keys (AIza...)
     re.compile(r"\bAIza[0-9A-Za-z_\-]{20,}\b"),
-    # OpenRouter / OpenAI-style keys (sk-or-... or sk-...)
-    re.compile(r"\bsk-(?:or-v1-|proj-)?[A-Za-z0-9_\-]{16,}\b"),
+    # OpenRouter / OpenAI / Anthropic keys (sk-or-..., sk-ant-..., sk-proj-..., sk-...)
+    re.compile(r"\bsk-(?:or-v1-|ant-(?:api\d+-)?|proj-|svcacct-)?[A-Za-z0-9_\-]{16,}\b"),
     # AWS Access Key IDs (AKIA / ASIA)
     re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     # Key-value inline assignments like api_key=xyz or key=xyz in URLs

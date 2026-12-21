@@ -13,10 +13,10 @@ from sqlalchemy.orm import Session
 from sentinel.core.exceptions import PricingUnavailableError, ValidationError
 from sentinel.core.interfaces.providers import ChatMessage, NormalizedChatRequest
 from sentinel.core.models import (
-    ProviderId,
     TokenUsage,
     UsageOutcome,
     compute_cost_micro_usd,
+    validate_provider_key,
 )
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.database.models import PricingVersionModel, UsageRecordModel
@@ -108,7 +108,7 @@ class UsageAndPricingService:
     def register_pricing(
         self,
         *,
-        provider: ProviderId,
+        provider: str,
         model_id: str,
         input_price_per_million_micro_usd: int,
         output_price_per_million_micro_usd: int,
@@ -116,6 +116,7 @@ class UsageAndPricingService:
         currency: str = "USD",
         request_id: str | None = None,
     ) -> PricingVersionView:
+        provider_key = validate_provider_key(str(provider))
         if currency != "USD":
             raise ValidationError("Only 'USD' currency is supported in v0.1.0")
         if input_price_per_million_micro_usd < 0 or output_price_per_million_micro_usd < 0:
@@ -128,7 +129,7 @@ class UsageAndPricingService:
             # Deactivate previous active version while keeping historical record immutable
             prior_active = session.scalars(
                 select(PricingVersionModel).where(
-                    PricingVersionModel.provider == provider.value,
+                    PricingVersionModel.provider == provider_key,
                     PricingVersionModel.model_id == model_id,
                     PricingVersionModel.is_active.is_(True),
                 )
@@ -139,14 +140,14 @@ class UsageAndPricingService:
 
             max_ver = session.scalar(
                 select(func.max(PricingVersionModel.version)).where(
-                    PricingVersionModel.provider == provider.value,
+                    PricingVersionModel.provider == provider_key,
                     PricingVersionModel.model_id == model_id,
                 )
             )
             next_version = (max_ver or 0) + 1
 
             record = PricingVersionModel(
-                provider=provider.value,
+                provider=provider_key,
                 model_id=model_id,
                 version=next_version,
                 currency=currency,
@@ -169,7 +170,7 @@ class UsageAndPricingService:
                 resource_type="pricing_version",
                 resource_id=record.id,
                 metadata={
-                    "provider": provider.value,
+                    "provider": provider_key,
                     "model_id": model_id,
                     "version": next_version,
                     "input_price_per_million_micro_usd": input_price_per_million_micro_usd,
@@ -182,18 +183,19 @@ class UsageAndPricingService:
 
     def get_active_pricing(
         self,
-        provider: ProviderId,
+        provider: str,
         model_id: str,
         *,
         session: Session | None = None,
     ) -> PricingVersionView:
         """Return active pricing snapshot or fail closed with PricingUnavailableError."""
+        provider_key = validate_provider_key(str(provider))
 
         def _query(sess: Session) -> PricingVersionView:
             row = sess.scalar(
                 select(PricingVersionModel)
                 .where(
-                    PricingVersionModel.provider == provider.value,
+                    PricingVersionModel.provider == provider_key,
                     PricingVersionModel.model_id == model_id,
                     PricingVersionModel.is_active.is_(True),
                 )
@@ -202,7 +204,7 @@ class UsageAndPricingService:
             )
             if row is None:
                 raise PricingUnavailableError(
-                    f"No active pricing version configured for {provider.value}:{model_id}. "
+                    f"No active pricing version configured for {provider_key}:{model_id}. "
                     "Unknown pricing is never treated as zero."
                 )
             return self._to_pricing_view(row)
@@ -215,7 +217,7 @@ class UsageAndPricingService:
     def list_pricing(
         self,
         *,
-        provider: ProviderId | None = None,
+        provider: str | None = None,
         active_only: bool = True,
     ) -> list[PricingVersionView]:
         with self._db.session() as session:
@@ -225,7 +227,8 @@ class UsageAndPricingService:
                 PricingVersionModel.version.desc(),
             )
             if provider is not None:
-                stmt = stmt.where(PricingVersionModel.provider == provider.value)
+                provider_key = validate_provider_key(str(provider))
+                stmt = stmt.where(PricingVersionModel.provider == provider_key)
             if active_only:
                 stmt = stmt.where(PricingVersionModel.is_active.is_(True))
             return [self._to_pricing_view(r) for r in session.scalars(stmt).all()]
@@ -233,7 +236,7 @@ class UsageAndPricingService:
     def estimate_request_cost(
         self,
         *,
-        provider: ProviderId,
+        provider: str,
         request: NormalizedChatRequest,
     ) -> CostEstimate:
         """Compute upper-bound pre-dispatch cost estimate from active versioned pricing."""

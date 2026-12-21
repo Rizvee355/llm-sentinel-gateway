@@ -119,7 +119,7 @@ class ActiveGatewayStream:
     def response_headers(self) -> dict[str, str]:
         return {
             **self.rate_limit_headers.to_http_headers(),
-            "X-Sentinel-Provider": self.target.provider.value,
+            "X-Sentinel-Provider": str(self.target.provider),
             "X-Sentinel-Model": self.target.model_id,
             "X-Sentinel-Reservation-ID": self.reservation_id,
             "X-Accel-Buffering": "no",
@@ -204,7 +204,7 @@ class ActiveGatewayStream:
         except Exception as exc:
             stream_error = ProviderError(
                 f"Stream interrupted unexpectedly ({type(exc).__name__})",
-                provider=self.target.provider.value,
+                provider=str(self.target.provider),
                 category=ErrorCategory.PROVIDER_UNKNOWN,
                 code="stream_interrupted",
                 dispatch_confirmed=True,
@@ -253,7 +253,7 @@ class ActiveGatewayStream:
         routing_trace = {
             "requested_model": self._requested_model,
             "policy_alias": self._policy_alias,
-            "selected_provider": self.target.provider.value,
+            "selected_provider": str(self.target.provider),
             "selected_model": self.target.model_id,
             "fallback_used": self._fallback_used,
             "stream": True,
@@ -271,7 +271,7 @@ class ActiveGatewayStream:
                 idempotency_key=f"usage:{self.request_id}",
                 user_id=self._principal.user_id,
                 api_key_id=self._principal.api_key_id,
-                provider=self.target.provider.value,
+                provider=str(self.target.provider),
                 model_id=self.target.model_id,
                 pricing_version_id=self._estimate.pricing_version_id,
                 reservation_id=self.reservation_id,
@@ -287,7 +287,7 @@ class ActiveGatewayStream:
                 routing_decision={**routing_trace, "disconnect": True},
             )
             self._metrics.record_request_outcome(
-                provider=self.target.provider.value,
+                provider=str(self.target.provider),
                 outcome=UsageOutcome.STREAM_DISCONNECTED.value,
                 latency_ms=latency_ms,
             )
@@ -304,7 +304,7 @@ class ActiveGatewayStream:
                 idempotency_key=f"usage:{self.request_id}",
                 user_id=self._principal.user_id,
                 api_key_id=self._principal.api_key_id,
-                provider=self.target.provider.value,
+                provider=str(self.target.provider),
                 model_id=self.target.model_id,
                 pricing_version_id=self._estimate.pricing_version_id,
                 reservation_id=self.reservation_id,
@@ -320,7 +320,7 @@ class ActiveGatewayStream:
                 routing_decision={**routing_trace, "stream_error": reason},
             )
             self._metrics.record_request_outcome(
-                provider=self.target.provider.value,
+                provider=str(self.target.provider),
                 outcome=UsageOutcome.UNKNOWN_OUTCOME.value,
                 latency_ms=latency_ms,
             )
@@ -352,7 +352,7 @@ class ActiveGatewayStream:
             idempotency_key=f"usage:{self.request_id}",
             user_id=self._principal.user_id,
             api_key_id=self._principal.api_key_id,
-            provider=self.target.provider.value,
+            provider=str(self.target.provider),
             model_id=self.target.model_id,
             pricing_version_id=self._estimate.pricing_version_id,
             reservation_id=self.reservation_id,
@@ -379,14 +379,14 @@ class ActiveGatewayStream:
             resource_type="budget_reservation",
             resource_id=self.reservation_id,
             metadata={
-                "provider": self.target.provider.value,
+                "provider": str(self.target.provider),
                 "model": self.target.model_id,
                 "billing_certainty": reconciled.billing_certainty,
                 "fallback_used": self._fallback_used,
             },
         )
         self._metrics.record_request_outcome(
-            provider=self.target.provider.value,
+            provider=str(self.target.provider),
             outcome=UsageOutcome.COMPLETED.value,
             latency_ms=latency_ms,
             fallback_used=self._fallback_used,
@@ -433,12 +433,12 @@ class GatewayOrchestrator:
         candidates = (
             requested_model,
             target.model_id,
-            f"{target.provider.value}:{target.model_id}",
+            f"{target.provider!s}:{target.model_id}",
         )
         if not any(principal.is_model_allowed(c) for c in candidates):
             raise PolicyDeniedError(
                 f"API key is not permitted to invoke target "
-                f"'{target.provider.value}:{target.model_id}'",
+                f"'{target.provider!s}:{target.model_id}'",
                 code="model_not_allowed",
             )
 
@@ -451,15 +451,32 @@ class GatewayOrchestrator:
         caps = adapter.get_model_metadata(target.model_id)
         if caps is None:
             raise CapabilityUnsupportedError(
-                f"Model '{target.model_id}' is not registered on provider '{target.provider.value}'"
+                f"Model '{target.model_id}' is not registered on provider '{target.provider}'"
             )
         if request.stream and not caps.supports_streaming:
             raise CapabilityUnsupportedError(
-                f"Model '{target.provider.value}:{target.model_id}' does not support streaming"
+                f"Model '{target.provider}:{target.model_id}' does not support streaming"
             )
         if request.tools and not caps.supports_tools:
             raise CapabilityUnsupportedError(
-                f"Model '{target.provider.value}:{target.model_id}' does not support tools"
+                f"Model '{target.provider}:{target.model_id}' does not support tools"
+            )
+        if request.response_format is not None and not caps.supports_structured_output:
+            raise CapabilityUnsupportedError(
+                f"Model '{target.provider}:{target.model_id}' does not support structured output "
+                "(response_format)"
+            )
+        if request.temperature is not None and not caps.supports_temperature:
+            raise CapabilityUnsupportedError(
+                f"Model '{target.provider}:{target.model_id}' does not support custom temperature"
+            )
+        if request.top_p is not None and not caps.supports_top_p:
+            raise CapabilityUnsupportedError(
+                f"Model '{target.provider}:{target.model_id}' does not support custom top_p"
+            )
+        if request.stop and not caps.supports_stop:
+            raise CapabilityUnsupportedError(
+                f"Model '{target.provider}:{target.model_id}' does not support stop sequences"
             )
         if request.max_tokens > caps.max_output_tokens:
             raise CapabilityUnsupportedError(
@@ -592,7 +609,7 @@ class GatewayOrchestrator:
                 if remaining_secs <= 0.1:
                     raise ProviderError(
                         "Total gateway request deadline exceeded before opening stream",
-                        provider=target.provider.value,
+                        provider=str(target.provider),
                         category=ErrorCategory.PROVIDER_TIMEOUT_PRE_DISPATCH,
                         code="gateway_deadline_exceeded",
                     )
@@ -606,7 +623,7 @@ class GatewayOrchestrator:
                         idempotency_key=f"{request_id}:stream:t{target_idx}:a{attempt_idx}",
                         user_id=principal.user_id,
                         api_key_id=principal.api_key_id,
-                        provider=target.provider.value,
+                        provider=str(target.provider),
                         model_id=target.model_id,
                         pricing_version_id=estimate.pricing_version_id,
                         estimated_cost_micro_usd=estimate.estimated_cost_micro_usd,
@@ -626,8 +643,10 @@ class GatewayOrchestrator:
                     )
                     raise
 
+                adapter = self._registry.get(target.provider)
+                requires_key = bool(getattr(adapter, "requires_api_key", True))
                 try:
-                    credentials = self._credentials.resolve(target.provider)
+                    credentials = self._credentials.resolve(target.provider, required=requires_key)
                 except SentinelError as exc:
                     self._budgets.release(
                         reservation.id,
@@ -659,7 +678,7 @@ class GatewayOrchestrator:
                     last_error = err
                     attempts_log.append(
                         {
-                            "target": f"{target.provider.value}:{target.model_id}",
+                            "target": f"{target.provider!s}:{target.model_id}",
                             "attempt": attempt_idx + 1,
                             "error_category": err.category.value,
                             "error_code": err.code,
@@ -717,7 +736,7 @@ class GatewayOrchestrator:
                 # First chunk opened cleanly -> hand off active stream + lease to StreamingResponse
                 attempts_log.append(
                     {
-                        "target": f"{target.provider.value}:{target.model_id}",
+                        "target": f"{target.provider!s}:{target.model_id}",
                         "attempt": attempt_idx + 1,
                         "outcome": "stream_opened",
                     }
@@ -805,7 +824,7 @@ class GatewayOrchestrator:
             ):
                 attempts_log.append(
                     {
-                        "target": f"{target.provider.value}:{target.model_id}",
+                        "target": f"{target.provider!s}:{target.model_id}",
                         "outcome": "skipped_cost_increase_blocked",
                         "estimated_cost_micro_usd": estimate.estimated_cost_micro_usd,
                         "primary_estimated_cost_micro_usd": primary_estimated_cost,
@@ -824,7 +843,7 @@ class GatewayOrchestrator:
                 if remaining_budget_secs <= 0.1:
                     raise ProviderError(
                         "Total gateway request deadline exceeded before next attempt",
-                        provider=target.provider.value,
+                        provider=str(target.provider),
                         category=ErrorCategory.PROVIDER_TIMEOUT_PRE_DISPATCH,
                         code="gateway_deadline_exceeded",
                         retryable=False,
@@ -841,7 +860,7 @@ class GatewayOrchestrator:
                         idempotency_key=f"{request_id}:t{target_idx}:a{attempt_idx}",
                         user_id=principal.user_id,
                         api_key_id=principal.api_key_id,
-                        provider=target.provider.value,
+                        provider=str(target.provider),
                         model_id=target.model_id,
                         pricing_version_id=estimate.pricing_version_id,
                         estimated_cost_micro_usd=estimate.estimated_cost_micro_usd,
@@ -861,8 +880,10 @@ class GatewayOrchestrator:
                     )
                     raise
 
+                adapter = self._registry.get(target.provider)
+                requires_key = bool(getattr(adapter, "requires_api_key", True))
                 try:
-                    credentials = self._credentials.resolve(target.provider)
+                    credentials = self._credentials.resolve(target.provider, required=requires_key)
                 except SentinelError as exc:
                     self._budgets.release(
                         reservation.id,
@@ -882,7 +903,7 @@ class GatewayOrchestrator:
                         attempts_log=[
                             *attempts_log,
                             {
-                                "target": f"{target.provider.value}:{target.model_id}",
+                                "target": f"{target.provider!s}:{target.model_id}",
                                 "attempt": attempt_idx + 1,
                                 "outcome": exc.code,
                                 "dispatch_confirmed": False,
@@ -902,7 +923,7 @@ class GatewayOrchestrator:
                     last_error = err
                     attempts_log.append(
                         {
-                            "target": f"{target.provider.value}:{target.model_id}",
+                            "target": f"{target.provider!s}:{target.model_id}",
                             "attempt": attempt_idx + 1,
                             "error_category": err.category.value,
                             "error_code": err.code,
@@ -988,7 +1009,7 @@ class GatewayOrchestrator:
 
                 attempts_log.append(
                     {
-                        "target": f"{target.provider.value}:{target.model_id}",
+                        "target": f"{target.provider!s}:{target.model_id}",
                         "attempt": attempt_idx + 1,
                         "outcome": "succeeded",
                         "latency_ms": response.latency_ms,
@@ -998,7 +1019,7 @@ class GatewayOrchestrator:
                 routing_trace = {
                     "requested_model": request.model,
                     "policy_alias": plan.policy_alias,
-                    "selected_provider": target.provider.value,
+                    "selected_provider": str(target.provider),
                     "selected_model": target.model_id,
                     "fallback_used": target_idx > 0,
                     "attempts": attempts_log,
@@ -1009,7 +1030,7 @@ class GatewayOrchestrator:
                     idempotency_key=f"usage:{request_id}",
                     user_id=principal.user_id,
                     api_key_id=principal.api_key_id,
-                    provider=target.provider.value,
+                    provider=str(target.provider),
                     model_id=target.model_id,
                     pricing_version_id=estimate.pricing_version_id,
                     reservation_id=reservation.id,
@@ -1040,7 +1061,7 @@ class GatewayOrchestrator:
                 )
 
                 self._metrics.record_request_outcome(
-                    provider=target.provider.value,
+                    provider=str(target.provider),
                     outcome=UsageOutcome.COMPLETED.value,
                     latency_ms=response.latency_ms,
                     fallback_used=target_idx > 0,
@@ -1048,7 +1069,7 @@ class GatewayOrchestrator:
 
                 logger.info(
                     "chat_completion_succeeded",
-                    provider=target.provider.value,
+                    provider=str(target.provider),
                     model=target.model_id,
                     fallback_used=target_idx > 0,
                     attempts=total_attempts,
@@ -1094,7 +1115,7 @@ class GatewayOrchestrator:
             idempotency_key=f"usage:{request_id}",
             user_id=principal.user_id,
             api_key_id=principal.api_key_id,
-            provider=target.provider.value,
+            provider=str(target.provider),
             model_id=target.model_id,
             pricing_version_id=pricing_version_id,
             outcome=outcome,
@@ -1107,7 +1128,7 @@ class GatewayOrchestrator:
             routing_decision={"denied_reason": reason, "attempts": attempts_log},
         )
         self._metrics.record_request_outcome(
-            provider=target.provider.value,
+            provider=str(target.provider),
             outcome=outcome.value,
         )
 
@@ -1130,7 +1151,7 @@ class GatewayOrchestrator:
             idempotency_key=f"usage:{request_id}",
             user_id=principal.user_id,
             api_key_id=principal.api_key_id,
-            provider=target.provider.value,
+            provider=str(target.provider),
             model_id=target.model_id,
             pricing_version_id=estimate.pricing_version_id,
             reservation_id=reservation_id,
@@ -1144,6 +1165,6 @@ class GatewayOrchestrator:
             routing_decision={"attempts": attempts_log},
         )
         self._metrics.record_request_outcome(
-            provider=target.provider.value,
+            provider=str(target.provider),
             outcome=outcome.value,
         )

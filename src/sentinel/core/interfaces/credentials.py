@@ -5,8 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from sentinel.core.models import ProviderId
-
 
 @dataclass(frozen=True, slots=True)
 class ResolvedCredential:
@@ -16,8 +14,8 @@ class ResolvedCredential:
     in tracebacks, debugger output, or logs.
     """
 
-    provider: ProviderId
-    source: str  # e.g. "external_env", "external_file", "vault", "aws_default_chain"
+    provider: str
+    source: str  # e.g. "external_env", "external_file", "vault", "aws_default_chain", "none"
     api_key: str | None = field(default=None, repr=False)
     aws_region: str | None = None
     aws_profile: str | None = None
@@ -29,7 +27,7 @@ class ResolvedCredential:
 
     def __str__(self) -> str:
         return (
-            f"ResolvedCredential(provider={self.provider.value}, "
+            f"ResolvedCredential(provider={self.provider}, "
             f"source={self.source}, has_api_key={self.api_key is not None})"
         )
 
@@ -37,6 +35,12 @@ class ResolvedCredential:
 class CredentialResolver(Protocol):
     """Single interface implemented by external and encrypted-vault resolvers."""
 
-    def resolve(self, provider: ProviderId, *, label: str = "default") -> ResolvedCredential:
+    def resolve(
+        self,
+        provider: str,
+        *,
+        label: str = "default",
+        required: bool = True,
+    ) -> ResolvedCredential:
         """Resolve credentials required to invoke ``provider``."""
         ...

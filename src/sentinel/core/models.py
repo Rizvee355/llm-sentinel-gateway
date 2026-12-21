@@ -7,18 +7,35 @@ Floating-point arithmetic is strictly prohibited for monetary accounting.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
+from sentinel.core.exceptions import ValidationError
+
 MICRO_USD_PER_USD: int = 1_000_000
 TOKENS_PER_MILLION: int = 1_000_000
+
+_PROVIDER_KEY_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 
 
 def utc_now() -> datetime:
     """Return timezone-aware UTC timestamp."""
     return datetime.now(UTC)
+
+
+def validate_provider_key(provider_id: str) -> str:
+    """Validate normalized provider identifier (built-in or custom)."""
+    normalized = provider_id.strip().lower()
+    if not _PROVIDER_KEY_PATTERN.match(normalized):
+        raise ValidationError(
+            f"Invalid provider identifier '{provider_id}'. "
+            "Must match ^[a-z0-9][a-z0-9._-]{1,63}$",
+            code="invalid_provider_id",
+        )
+    return normalized
 
 
 def compute_cost_micro_usd(
@@ -59,11 +76,16 @@ def format_micro_usd(amount_micro_usd: int) -> str:
 
 
 class ProviderId(StrEnum):
-    """Supported upstream LLM providers."""
+    """Built-in upstream LLM provider identifiers."""
 
     GEMINI = "gemini"
     OPENROUTER = "openrouter"
     BEDROCK = "bedrock"
+    OPENAI = "openai"
+    ANTHROPIC = "anthropic"
+
+
+BUILTIN_PROVIDER_IDS: frozenset[str] = frozenset(p.value for p in ProviderId)
 
 
 class CredentialMode(StrEnum):
@@ -108,6 +130,9 @@ class TokenUsage:
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
+    cache_creation_input_tokens: int | None = None
+    cache_read_input_tokens: int | None = None
+    reasoning_tokens: int | None = None
     raw_metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -124,12 +149,18 @@ class TokenUsage:
 class ModelCapabilities:
     """Explicit capability matrix for a provider model."""
 
-    provider: ProviderId
+    provider: str
     model_id: str
     supports_streaming: bool = True
     supports_system_messages: bool = True
     supports_tools: bool = False
     supports_temperature: bool = True
+    supports_top_p: bool = True
+    supports_stop: bool = True
+    supports_structured_output: bool = False
     supports_stream_usage: bool = True
+    supports_usage_reporting: bool = True
+    supports_model_discovery: bool = False
+    uses_max_completion_tokens: bool = False
     max_context_tokens: int = 128_000
     max_output_tokens: int = 8192

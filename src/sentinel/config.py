@@ -55,6 +55,16 @@ class Settings(BaseSettings):
     openrouter_app_name: str = "llm-sentinel-gateway"
     bedrock_region: str = "us-east-1"
     bedrock_profile: str | None = None
+    openai_organization: str | None = None
+    openai_project: str | None = None
+    anthropic_api_version: str = "2023-06-01"
+
+    # Custom OpenAI-compatible provider network security controls (safe-by-default)
+    # Local HTTP and private-network targets are DENIED by default and require explicit opt-in
+    # plus explicit administrative host/CIDR allowlisting.
+    allow_local_http_providers: bool = False
+    trusted_local_provider_hosts: list[str] = Field(default_factory=list)
+    trusted_private_provider_cidrs: list[str] = Field(default_factory=list)
 
     # Request validation & safety bounds
     max_request_body_bytes: int = Field(default=1_048_576, ge=1024, le=10_485_760)

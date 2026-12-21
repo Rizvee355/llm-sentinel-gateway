@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from sentinel.core.exceptions import ErrorCategory, ProviderError, VaultError
 from sentinel.core.interfaces.credentials import ResolvedCredential
-from sentinel.core.models import ProviderId
+from sentinel.core.models import validate_provider_key
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.database.models import ProviderCredentialModel
 from sentinel.infrastructure.encryption.aes_gcm import AesGcmVaultCipher, EncryptedPayload
@@ -56,7 +56,7 @@ class VaultCredentialResolver:
     def store_credential(
         self,
         *,
-        provider: ProviderId,
+        provider: str,
         label: str = "default",
         api_key: str | None = None,
         aws_region: str | None = None,
@@ -66,6 +66,7 @@ class VaultCredentialResolver:
         use_default_aws_chain: bool = False,
         request_id: str | None = None,
     ) -> VaultCredentialMetadata:
+        provider_key = validate_provider_key(str(provider))
         secret_payload: dict[str, Any] = {
             "api_key": api_key,
             "aws_region": aws_region,
@@ -75,19 +76,19 @@ class VaultCredentialResolver:
             "use_default_aws_chain": use_default_aws_chain,
         }
         plaintext = json.dumps(secret_payload, separators=(",", ":")).encode("utf-8")
-        aad = _aad_for(provider.value, label)
+        aad = _aad_for(provider_key, label)
         encrypted = self._cipher.encrypt(plaintext, aad=aad)
 
         with self._db.session() as session:
             existing = session.scalar(
                 select(ProviderCredentialModel).where(
-                    ProviderCredentialModel.provider == provider.value,
+                    ProviderCredentialModel.provider == provider_key,
                     ProviderCredentialModel.label == label,
                 )
             )
             if existing is None:
                 record = ProviderCredentialModel(
-                    provider=provider.value,
+                    provider=provider_key,
                     label=label,
                     key_version=encrypted.key_version,
                     nonce_b64=encrypted.nonce_b64,
@@ -112,7 +113,7 @@ class VaultCredentialResolver:
                 resource_type="provider_credential",
                 resource_id=record.id,
                 metadata={
-                    "provider": provider.value,
+                    "provider": provider_key,
                     "label": label,
                     "key_version": encrypted.key_version,
                 },
@@ -128,20 +129,32 @@ class VaultCredentialResolver:
                 updated_at=record.updated_at,
             )
 
-    def resolve(self, provider: ProviderId, *, label: str = "default") -> ResolvedCredential:
+    def resolve(
+        self,
+        provider: str,
+        *,
+        label: str = "default",
+        required: bool = True,
+    ) -> ResolvedCredential:
+        provider_key = validate_provider_key(str(provider))
         with self._db.session() as session:
             record = session.scalar(
                 select(ProviderCredentialModel).where(
-                    ProviderCredentialModel.provider == provider.value,
+                    ProviderCredentialModel.provider == provider_key,
                     ProviderCredentialModel.label == label,
                     ProviderCredentialModel.is_active.is_(True),
                 )
             )
             if record is None:
+                if not required:
+                    return ResolvedCredential(
+                        provider=provider_key,
+                        source="none",
+                        api_key=None,
+                    )
                 raise ProviderError(
-                    f"No active vaulted credential for provider '{provider.value}' "
-                    f"(label='{label}')",
-                    provider=provider.value,
+                    f"No active vaulted credential for provider '{provider_key}' (label='{label}')",
+                    provider=provider_key,
                     category=ErrorCategory.PROVIDER_AUTH,
                     code="provider_credentials_missing",
                     retryable=False,
@@ -163,7 +176,7 @@ class VaultCredentialResolver:
             raise VaultError("Decrypted vault credential payload is malformed") from exc
 
         return ResolvedCredential(
-            provider=provider,
+            provider=provider_key,
             source="vault",
             api_key=data.get("api_key"),
             aws_region=data.get("aws_region"),

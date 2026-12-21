@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, runtime_checkable
 
 from sentinel.core.exceptions import ProviderError
 from sentinel.core.interfaces.credentials import ResolvedCredential
-from sentinel.core.models import ModelCapabilities, ProviderId, TokenUsage
+from sentinel.core.models import ModelCapabilities, TokenUsage
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +30,7 @@ class NormalizedChatRequest:
     stop: tuple[str, ...] = ()
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
+    response_format: dict[str, Any] | None = None
     provider_extensions: dict[str, Any] = field(default_factory=dict)
 
 
@@ -38,7 +39,7 @@ class NormalizedChatResponse:
     """Provider-agnostic non-streaming chat completion response."""
 
     id: str
-    provider: ProviderId
+    provider: str
     model: str
     content: str
     finish_reason: str
@@ -52,7 +53,7 @@ class NormalizedStreamChunk:
     """Provider-agnostic incremental streaming event."""
 
     id: str
-    provider: ProviderId
+    provider: str
     model: str
     delta_content: str
     finish_reason: str | None = None
@@ -62,16 +63,18 @@ class NormalizedStreamChunk:
 
 @dataclass(frozen=True, slots=True)
 class ProviderHealthStatus:
-    provider: ProviderId
+    provider: str
     configured: bool
     detail: str
+    provider_type: str = "builtin"
+    enabled: bool = True
 
 
 class ProviderAdapter(Protocol):
-    """Common interface implemented by Gemini, OpenRouter, and AWS Bedrock adapters."""
+    """Common interface implemented by built-in and custom provider adapters."""
 
     @property
-    def provider_id(self) -> ProviderId: ...
+    def provider_id(self) -> str: ...
 
     async def generate(
         self,
@@ -103,3 +106,15 @@ class ProviderAdapter(Protocol):
     def normalize_usage(self, raw_payload: dict[str, Any]) -> TokenUsage: ...
 
     def health_check(self) -> ProviderHealthStatus: ...
+
+
+@runtime_checkable
+class SupportsModelDiscovery(Protocol):
+    """Optional capability protocol for adapters supporting live model discovery."""
+
+    async def discover_models(
+        self,
+        credentials: ResolvedCredential,
+        *,
+        timeout_seconds: float,
+    ) -> list[str]: ...

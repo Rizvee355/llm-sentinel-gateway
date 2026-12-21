@@ -293,3 +293,36 @@ class RoutingPolicyModel(Base):
     )
 
     __table_args__ = (Index("ix_routing_policies_alias_active", "alias", "is_active"),)
+
+
+class CustomProviderModel(Base):
+    """Operator-configured custom OpenAI-compatible provider metadata (never stores API keys)."""
+
+    __tablename__ = "custom_providers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    provider_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    display_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    base_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    default_model: Mapped[str] = mapped_column(String(128), nullable=False)
+    models_json: Mapped[str] = mapped_column(Text, nullable=False)
+    custom_headers_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    attribution_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    timeout_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
+    requires_api_key: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    allow_insecure_http: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    allow_private_network: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    supports_streaming: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    supports_usage_reporting: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    supports_model_discovery: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    supports_tools: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    supports_structured_output: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (Index("ix_custom_providers_enabled", "provider_id", "enabled"),)

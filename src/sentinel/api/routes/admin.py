@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from sentinel.api.dependencies import get_auth_service, get_request_id, require_admin
 from sentinel.core.exceptions import ValidationError
-from sentinel.core.models import BudgetPeriod, BudgetScope, ProviderId
+from sentinel.core.models import BudgetPeriod, BudgetScope
 from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.credentials import VaultCredentialResolver
@@ -67,7 +67,7 @@ class IssuedApiKeyResponse(BaseModel):
 
 
 class StoreVaultCredentialRequest(BaseModel):
-    provider: ProviderId
+    provider: str = Field(min_length=2, max_length=64)
     label: str = Field(default="default", min_length=1, max_length=64)
     api_key: str | None = None
     aws_region: str | None = None
@@ -327,7 +327,7 @@ async def list_audit_events(
 
 
 class RegisterPricingRequest(BaseModel):
-    provider: ProviderId
+    provider: str = Field(min_length=2, max_length=64)
     model_id: str = Field(min_length=1, max_length=128)
     input_price_per_million_micro_usd: int = Field(ge=0)
     output_price_per_million_micro_usd: int = Field(ge=0)
@@ -411,7 +411,7 @@ async def register_pricing(
 @router.get("/pricing", response_model=list[PricingVersionResponse])
 async def list_pricing(
     request: Request,
-    provider: ProviderId | None = None,
+    provider: str | None = None,
     active_only: bool = True,
 ) -> list[PricingVersionResponse]:
     usage_service = request.app.state.usage_service
@@ -644,7 +644,7 @@ async def list_reservations(
 
 
 class RouteTargetPayload(BaseModel):
-    provider: ProviderId
+    provider: str = Field(min_length=2, max_length=64)
     model_id: str = Field(min_length=1, max_length=128)
 
 
@@ -735,8 +735,10 @@ async def list_providers(request: Request) -> list[dict[str, Any]]:
     registry = request.app.state.provider_registry
     return [
         {
-            "provider": st.provider.value,
+            "provider": str(st.provider),
+            "provider_type": st.provider_type,
             "configured": st.configured,
+            "enabled": st.enabled,
             "detail": st.detail,
         }
         for st in registry.health_summary()
@@ -758,3 +760,160 @@ async def get_metrics_prometheus(request: Request) -> Any:
         content=request.app.state.metrics.render_prometheus(),
         media_type="text/plain; version=0.0.4; charset=utf-8",
     )
+
+
+class UpsertCustomProviderRequest(BaseModel):
+    provider_id: str = Field(min_length=2, max_length=64)
+    display_name: str = Field(min_length=1, max_length=128)
+    base_url: str = Field(min_length=8, max_length=512)
+    default_model: str = Field(min_length=1, max_length=128)
+    models: list[str] | None = None
+    custom_headers: dict[str, str] = Field(default_factory=dict)
+    attribution: dict[str, str] = Field(default_factory=dict)
+    timeout_seconds: int = Field(default=30, ge=1, le=300)
+    requires_api_key: bool = True
+    allow_insecure_http: bool = False
+    allow_private_network: bool = False
+    enabled: bool = True
+    supports_streaming: bool = True
+    supports_usage_reporting: bool = True
+    supports_model_discovery: bool = True
+    supports_tools: bool = False
+    supports_structured_output: bool = False
+    max_context_tokens: int = Field(default=128_000, ge=256, le=2_000_000)
+    max_output_tokens: int = Field(default=8_192, ge=1, le=131_072)
+
+
+class CustomProviderResponse(BaseModel):
+    id: str
+    provider_id: str
+    display_name: str
+    base_url: str
+    default_model: str
+    models: list[str]
+    custom_headers: dict[str, str]
+    attribution: dict[str, str]
+    timeout_seconds: int
+    requires_api_key: bool
+    allow_insecure_http: bool
+    allow_private_network: bool
+    enabled: bool
+    supports_streaming: bool
+    supports_usage_reporting: bool
+    supports_model_discovery: bool
+    supports_tools: bool
+    supports_structured_output: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+@router.post(
+    "/custom-providers",
+    response_model=CustomProviderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upsert_custom_provider(
+    payload: UpsertCustomProviderRequest,
+    request: Request,
+) -> CustomProviderResponse:
+    """Register or update a custom OpenAI-compatible provider with strict SSRF checks."""
+    svc = request.app.state.custom_provider_service
+    view = svc.upsert_provider(
+        provider_id=payload.provider_id,
+        display_name=payload.display_name,
+        base_url=payload.base_url,
+        default_model=payload.default_model,
+        models=payload.models,
+        custom_headers=payload.custom_headers,
+        attribution=payload.attribution,
+        timeout_seconds=payload.timeout_seconds,
+        requires_api_key=payload.requires_api_key,
+        allow_insecure_http=payload.allow_insecure_http,
+        allow_private_network=payload.allow_private_network,
+        enabled=payload.enabled,
+        supports_streaming=payload.supports_streaming,
+        supports_usage_reporting=payload.supports_usage_reporting,
+        supports_model_discovery=payload.supports_model_discovery,
+        supports_tools=payload.supports_tools,
+        supports_structured_output=payload.supports_structured_output,
+        max_context_tokens=payload.max_context_tokens,
+        max_output_tokens=payload.max_output_tokens,
+        request_id=get_request_id(request),
+    )
+    return CustomProviderResponse(
+        id=view.id,
+        provider_id=view.provider_id,
+        display_name=view.display_name,
+        base_url=view.base_url,
+        default_model=view.default_model,
+        models=view.models,
+        custom_headers=view.custom_headers,
+        attribution=view.attribution,
+        timeout_seconds=view.timeout_seconds,
+        requires_api_key=view.requires_api_key,
+        allow_insecure_http=view.allow_insecure_http,
+        allow_private_network=view.allow_private_network,
+        enabled=view.enabled,
+        supports_streaming=view.supports_streaming,
+        supports_usage_reporting=view.supports_usage_reporting,
+        supports_model_discovery=view.supports_model_discovery,
+        supports_tools=view.supports_tools,
+        supports_structured_output=view.supports_structured_output,
+        created_at=view.created_at,
+        updated_at=view.updated_at,
+    )
+
+
+@router.get("/custom-providers", response_model=list[CustomProviderResponse])
+async def list_custom_providers(request: Request) -> list[CustomProviderResponse]:
+    svc = request.app.state.custom_provider_service
+    return [
+        CustomProviderResponse(
+            id=v.id,
+            provider_id=v.provider_id,
+            display_name=v.display_name,
+            base_url=v.base_url,
+            default_model=v.default_model,
+            models=v.models,
+            custom_headers=v.custom_headers,
+            attribution=v.attribution,
+            timeout_seconds=v.timeout_seconds,
+            requires_api_key=v.requires_api_key,
+            allow_insecure_http=v.allow_insecure_http,
+            allow_private_network=v.allow_private_network,
+            enabled=v.enabled,
+            supports_streaming=v.supports_streaming,
+            supports_usage_reporting=v.supports_usage_reporting,
+            supports_model_discovery=v.supports_model_discovery,
+            supports_tools=v.supports_tools,
+            supports_structured_output=v.supports_structured_output,
+            created_at=v.created_at,
+            updated_at=v.updated_at,
+        )
+        for v in svc.list_providers()
+    ]
+
+
+@router.delete("/custom-providers/{provider_id}")
+async def delete_custom_provider(provider_id: str, request: Request) -> dict[str, str]:
+    svc = request.app.state.custom_provider_service
+    svc.delete_provider(provider_id, request_id=get_request_id(request))
+    return {"status": "deleted", "provider_id": provider_id}
+
+
+@router.post("/providers/{provider_id}/discover-models")
+async def discover_provider_models(provider_id: str, request: Request) -> dict[str, Any]:
+    """Run live model discovery against a registered provider adapter that supports it."""
+    from sentinel.core.exceptions import CapabilityUnsupportedError
+    from sentinel.core.interfaces.providers import SupportsModelDiscovery
+
+    registry = request.app.state.provider_registry
+    adapter = registry.get(provider_id)
+    if not isinstance(adapter, SupportsModelDiscovery):
+        raise CapabilityUnsupportedError(
+            f"Provider '{provider_id}' does not support live model discovery"
+        )
+    requires_key = bool(getattr(adapter, "requires_api_key", True))
+    creds = request.app.state.credential_resolver.resolve(provider_id, required=requires_key)
+    models = await adapter.discover_models(creds, timeout_seconds=15.0)
+    return {"provider": provider_id, "models": models, "count": len(models)}

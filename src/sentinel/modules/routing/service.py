@@ -9,7 +9,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from sentinel.core.exceptions import NotFoundError, ValidationError
-from sentinel.core.models import ProviderId
+from sentinel.core.models import validate_provider_key
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.database.models import RoutingPolicyModel
 from sentinel.modules.audit import AuditService
@@ -18,7 +18,7 @@ from sentinel.modules.providers import ProviderRegistry
 
 @dataclass(frozen=True, slots=True)
 class RouteTarget:
-    provider: ProviderId
+    provider: str
     model_id: str
 
 
@@ -80,17 +80,18 @@ class RoutingService:
         if timeout_seconds is not None and not (1 <= timeout_seconds <= 300):
             raise ValidationError("timeout_seconds must be between 1 and 300 seconds")
 
-        # Verify every declared target exists on a registered adapter
+        normalized_targets: list[RouteTarget] = []
         for target in targets:
-            adapter = self._registry.get(target.provider)
+            provider_key = validate_provider_key(str(target.provider))
+            adapter = self._registry.get(provider_key)
             if adapter.get_model_metadata(target.model_id) is None:
                 raise ValidationError(
-                    f"Model '{target.model_id}' is not registered on provider "
-                    f"'{target.provider.value}'"
+                    f"Model '{target.model_id}' is not registered on provider '{provider_key}'"
                 )
+            normalized_targets.append(RouteTarget(provider=provider_key, model_id=target.model_id))
 
         serialized = json.dumps(
-            [{"provider": t.provider.value, "model_id": t.model_id} for t in targets]
+            [{"provider": t.provider, "model_id": t.model_id} for t in normalized_targets]
         )
 
         with self._db.session() as session:
@@ -128,7 +129,7 @@ class RoutingService:
                 resource_id=record.id,
                 metadata={
                     "alias": alias,
-                    "targets_count": len(targets),
+                    "targets_count": len(normalized_targets),
                     "allow_fallback": allow_fallback,
                     "allow_cost_increase_on_fallback": allow_cost_increase_on_fallback,
                     "max_retries_per_target": max_retries_per_target,
@@ -173,11 +174,11 @@ class RoutingService:
             raise NotFoundError(
                 f"Model or routing alias '{requested_model}' is not configured on this gateway"
             )
-        provider_id, caps = match
+        provider_key, caps = match
         return ResolvedRoutePlan(
             requested_model=requested_model,
             policy_alias=None,
-            targets=(RouteTarget(provider=provider_id, model_id=caps.model_id),),
+            targets=(RouteTarget(provider=provider_key, model_id=caps.model_id),),
             max_retries_per_target=0,
             allow_fallback=False,
             allow_cost_increase_on_fallback=False,
@@ -188,7 +189,7 @@ class RoutingService:
     def _to_view(row: RoutingPolicyModel) -> RoutingPolicyView:
         raw_targets = json.loads(row.targets_json)
         targets = tuple(
-            RouteTarget(provider=ProviderId(t["provider"]), model_id=str(t["model_id"]))
+            RouteTarget(provider=str(t["provider"]), model_id=str(t["model_id"]))
             for t in raw_targets
         )
         return RoutingPolicyView(

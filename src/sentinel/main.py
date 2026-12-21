@@ -25,8 +25,11 @@ from sentinel.modules.auth import AuthService
 from sentinel.modules.budgets import BudgetService
 from sentinel.modules.credentials import build_credential_resolver
 from sentinel.modules.providers import (
+    AnthropicAdapter,
     BedrockAdapter,
+    CustomProviderService,
     GeminiAdapter,
+    OpenAIAdapter,
     OpenRouterAdapter,
     ProviderRegistry,
 )
@@ -69,9 +72,25 @@ def create_app(
                 app_name=resolved_settings.openrouter_app_name,
             ),
             BedrockAdapter(default_region=resolved_settings.bedrock_region),
+            OpenAIAdapter(
+                organization=resolved_settings.openai_organization,
+                project=resolved_settings.openai_project,
+            ),
+            AnthropicAdapter(
+                api_version=resolved_settings.anthropic_api_version,
+            ),
         ]
     )
     provider_registry = ProviderRegistry(adapters)
+    custom_provider_service = CustomProviderService(
+        db_manager,
+        resolved_settings,
+        provider_registry,
+        audit_service,
+    )
+    if provider_adapters is None:
+        custom_provider_service.load_into_registry()
+
     routing_service = RoutingService(db_manager, provider_registry, audit_service)
     orchestrator = GatewayOrchestrator(
         settings=resolved_settings,
@@ -92,7 +111,7 @@ def create_app(
             version=__version__,
             env=resolved_settings.env,
             credential_mode=resolved_settings.credential_mode,
-            providers=[p.value for p in provider_registry.list_providers()],
+            providers=provider_registry.list_providers(),
         )
         yield
         logger.info("gateway_stopping")
@@ -119,6 +138,7 @@ def create_app(
     app.state.budget_service = budget_service
     app.state.rate_limit_service = rate_limit_service
     app.state.provider_registry = provider_registry
+    app.state.custom_provider_service = custom_provider_service
     app.state.routing_service = routing_service
     app.state.orchestrator = orchestrator
     app.state.metrics = metrics
