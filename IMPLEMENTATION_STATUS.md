@@ -18,8 +18,8 @@ This document tracks verified stage progress, exact test commands, known limitat
 | Stage 2 | Authentication & credential vault | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -v` (12 passed) |
 | Stage 3 | Provider abstraction & Gemini adapter | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (18 passed, 1 live skipped) |
 | Stage 4 | Usage ledger & versioned pricing | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (21 passed, 1 live skipped) |
-| Stage 5 | Budget policies & atomic reservations | In Progress | Implementing multi-scope budgets, BEGIN IMMEDIATE atomic reservations, and idempotent settlement |
-| Stage 6 | Rate limiting & admission controls | Pending | — |
+| Stage 5 | Budget policies & atomic reservations | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (24 passed; 24-thread race + SQLite lock fail-closed verified) |
+| Stage 6 | Rate limiting & admission controls | In Progress | Implementing single-instance per-key sliding-window RPM and concurrency limits |
 | Stage 7 | Deterministic routing & safe fallback | Pending | — |
 | Stage 8 | OpenRouter & AWS Bedrock adapters | Pending | — |
 | Stage 9 | SSE streaming & operational visibility | Pending | — |

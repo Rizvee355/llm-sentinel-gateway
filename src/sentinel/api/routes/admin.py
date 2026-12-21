@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from sentinel.api.dependencies import get_auth_service, get_request_id, require_admin
 from sentinel.core.exceptions import ValidationError
-from sentinel.core.models import ProviderId
+from sentinel.core.models import BudgetPeriod, BudgetScope, ProviderId
 from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.credentials import VaultCredentialResolver
@@ -475,6 +475,169 @@ async def list_usage(
             api_key_id=api_key_id,
             provider=provider,
             outcome=outcome,
+            limit=limit,
+        )
+    ]
+
+
+class CreateBudgetRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=128)
+    scope: BudgetScope
+    scope_id: str | None = None
+    period: BudgetPeriod
+    limit_micro_usd: int = Field(ge=0)
+    currency: str = "USD"
+    reset_timezone: str = "UTC"
+
+
+class BudgetPolicyResponse(BaseModel):
+    id: str
+    name: str
+    scope: str
+    scope_id: str | None
+    period: str
+    currency: str
+    reset_timezone: str
+    limit_micro_usd: int
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class BudgetStatusResponse(BaseModel):
+    budget: BudgetPolicyResponse
+    window_start_utc: datetime | None
+    window_end_utc: datetime | None
+    committed_micro_usd: int
+    remaining_micro_usd: int
+
+
+class ReservationResponse(BaseModel):
+    id: str
+    request_id: str
+    idempotency_key: str
+    user_id: str
+    api_key_id: str
+    provider: str
+    model_id: str
+    pricing_version_id: str
+    status: str
+    estimated_cost_micro_usd: int
+    reserved_cost_micro_usd: int
+    settled_cost_micro_usd: int | None
+    effective_charged_micro_usd: int
+    reason: str | None
+    created_at: datetime
+    settled_at: datetime | None
+
+
+@router.post("/budgets", response_model=BudgetPolicyResponse, status_code=status.HTTP_201_CREATED)
+async def create_budget(
+    payload: CreateBudgetRequest,
+    request: Request,
+) -> BudgetPolicyResponse:
+    b = request.app.state.budget_service.create_budget(
+        name=payload.name,
+        scope=payload.scope,
+        scope_id=payload.scope_id,
+        period=payload.period,
+        limit_micro_usd=payload.limit_micro_usd,
+        currency=payload.currency,
+        reset_timezone=payload.reset_timezone,
+        request_id=get_request_id(request),
+    )
+    return BudgetPolicyResponse(
+        id=b.id,
+        name=b.name,
+        scope=b.scope,
+        scope_id=b.scope_id,
+        period=b.period,
+        currency=b.currency,
+        reset_timezone=b.reset_timezone,
+        limit_micro_usd=b.limit_micro_usd,
+        is_active=b.is_active,
+        created_at=b.created_at,
+        updated_at=b.updated_at,
+    )
+
+
+@router.get("/budgets", response_model=list[BudgetPolicyResponse])
+async def list_budgets(
+    request: Request,
+    active_only: bool = True,
+) -> list[BudgetPolicyResponse]:
+    return [
+        BudgetPolicyResponse(
+            id=b.id,
+            name=b.name,
+            scope=b.scope,
+            scope_id=b.scope_id,
+            period=b.period,
+            currency=b.currency,
+            reset_timezone=b.reset_timezone,
+            limit_micro_usd=b.limit_micro_usd,
+            is_active=b.is_active,
+            created_at=b.created_at,
+            updated_at=b.updated_at,
+        )
+        for b in request.app.state.budget_service.list_budgets(active_only=active_only)
+    ]
+
+
+@router.get("/budgets/{budget_id}/status", response_model=BudgetStatusResponse)
+async def get_budget_status(budget_id: str, request: Request) -> BudgetStatusResponse:
+    st = request.app.state.budget_service.get_budget_status(budget_id)
+    b = st.budget
+    return BudgetStatusResponse(
+        budget=BudgetPolicyResponse(
+            id=b.id,
+            name=b.name,
+            scope=b.scope,
+            scope_id=b.scope_id,
+            period=b.period,
+            currency=b.currency,
+            reset_timezone=b.reset_timezone,
+            limit_micro_usd=b.limit_micro_usd,
+            is_active=b.is_active,
+            created_at=b.created_at,
+            updated_at=b.updated_at,
+        ),
+        window_start_utc=st.window_start_utc,
+        window_end_utc=st.window_end_utc,
+        committed_micro_usd=st.committed_micro_usd,
+        remaining_micro_usd=st.remaining_micro_usd,
+    )
+
+
+@router.get("/reservations", response_model=list[ReservationResponse])
+async def list_reservations(
+    request: Request,
+    status_filter: str | None = None,
+    api_key_id: str | None = None,
+    limit: int = 100,
+) -> list[ReservationResponse]:
+    return [
+        ReservationResponse(
+            id=r.id,
+            request_id=r.request_id,
+            idempotency_key=r.idempotency_key,
+            user_id=r.user_id,
+            api_key_id=r.api_key_id,
+            provider=r.provider,
+            model_id=r.model_id,
+            pricing_version_id=r.pricing_version_id,
+            status=r.status,
+            estimated_cost_micro_usd=r.estimated_cost_micro_usd,
+            reserved_cost_micro_usd=r.reserved_cost_micro_usd,
+            settled_cost_micro_usd=r.settled_cost_micro_usd,
+            effective_charged_micro_usd=r.effective_charged_micro_usd,
+            reason=r.reason,
+            created_at=r.created_at,
+            settled_at=r.settled_at,
+        )
+        for r in request.app.state.budget_service.list_reservations(
+            status=status_filter,
+            api_key_id=api_key_id,
             limit=limit,
         )
     ]

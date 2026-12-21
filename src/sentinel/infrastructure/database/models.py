@@ -204,3 +204,67 @@ class UsageRecordModel(Base):
         Index("ix_usage_records_key_created", "api_key_id", "created_at"),
         Index("ix_usage_records_request_id", "request_id"),
     )
+
+
+class BudgetModel(Base):
+    """Gateway-side spending policy enforcing fixed-precision micro-USD admission ceilings."""
+
+    __tablename__ = "budgets"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    scope: Mapped[str] = mapped_column(String(16), nullable=False)  # global | user | api_key
+    scope_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    period: Mapped[str] = mapped_column(String(16), nullable=False)  # daily | monthly | per_request
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    reset_timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
+    limit_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (Index("ix_budgets_scope_active", "scope", "scope_id", "is_active"),)
+
+
+class BudgetReservationModel(Base):
+    """Atomic pre-dispatch budget reservation with idempotent settlement and conservative holds."""
+
+    __tablename__ = "budget_reservations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("gateway_users.id", ondelete="RESTRICT"), nullable=False
+    )
+    api_key_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("gateway_api_keys.id", ondelete="RESTRICT"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    pricing_version_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("pricing_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="reserved"
+    )  # reserved | settled | released | unknown_outcome
+    estimated_cost_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    reserved_cost_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    settled_cost_micro_usd: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    effective_charged_micro_usd: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        Index("ix_budget_reservations_status_created", "status", "created_at"),
+        Index("ix_budget_reservations_user_created", "user_id", "created_at"),
+        Index("ix_budget_reservations_key_created", "api_key_id", "created_at"),
+        Index("ix_budget_reservations_request_id", "request_id"),
+    )
