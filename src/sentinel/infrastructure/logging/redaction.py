@@ -74,6 +74,7 @@ def _is_sensitive_key(key: str) -> bool:
     if lowered in {
         "api_key_id",
         "api_key_prefix",
+        "credential_mode",
         "key_id",
         "key_prefix",
         "key_version",
