@@ -23,7 +23,12 @@ from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.budgets import BudgetService
 from sentinel.modules.credentials import build_credential_resolver
-from sentinel.modules.providers import GeminiAdapter, ProviderRegistry
+from sentinel.modules.providers import (
+    BedrockAdapter,
+    GeminiAdapter,
+    OpenRouterAdapter,
+    ProviderRegistry,
+)
 from sentinel.modules.rate_limits import RateLimitService
 from sentinel.modules.routing import GatewayOrchestrator, RoutingService
 from sentinel.modules.usage import UsageAndPricingService
@@ -52,7 +57,16 @@ def create_app(
     )
 
     adapters: list[ProviderAdapter] = (
-        list(provider_adapters) if provider_adapters is not None else [GeminiAdapter()]
+        list(provider_adapters)
+        if provider_adapters is not None
+        else [
+            GeminiAdapter(),
+            OpenRouterAdapter(
+                site_url=resolved_settings.openrouter_site_url,
+                app_name=resolved_settings.openrouter_app_name,
+            ),
+            BedrockAdapter(default_region=resolved_settings.bedrock_region),
+        ]
     )
     provider_registry = ProviderRegistry(adapters)
     routing_service = RoutingService(db_manager, provider_registry, audit_service)
