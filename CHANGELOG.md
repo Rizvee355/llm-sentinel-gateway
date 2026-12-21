@@ -3,6 +3,20 @@
 All notable user-visible changes to LLM Sentinel Gateway are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [Unreleased] (Next Release Milestone — `0.2.0` candidate, not yet tagged)
+
+### Added
+- **Native OpenAI Adapter (`openai`):** Official `/v1/chat/completions` and `/v1/models` integration with `Authorization: Bearer`, optional `OpenAI-Organization` / `OpenAI-Project` headers, `max_completion_tokens`, reasoning-model capability guards (`o3-mini`, `o4-mini`), SSE `stream_options: {"include_usage": true}` usage extraction, cached/reasoning token normalization, and model discovery.
+- **Native Anthropic Messages Adapter (`anthropic`):** Official `/v1/messages` and `/v1/models` integration with `x-api-key` and `anthropic-version` (`2023-06-01`), deliberate translation layer (top-level `system` blocks, strict `user`-first message ordering, explicit rejection of unsupported `response_format` and simultaneous `temperature` + `top_p`), `cache_creation_input_tokens` / `cache_read_input_tokens` conservative prompt accounting, native typed SSE event parser, and HTTP `529` overloaded transient classification.
+- **Configurable Custom OpenAI-Compatible Providers:** Dynamic SQLite-persisted provider system (Alembic migration `0006_custom_providers`, `POST/GET/DELETE /v1/admin/custom-providers`, `POST /v1/admin/providers/{provider_id}/discover-models`) supporting both optional-key local runtimes (e.g., Ollama) and authenticated remote OpenAI-compatible endpoints without storing plaintext keys in SQLite.
+- **Custom Provider SSRF & DNS-Rebinding Hardening (`ssrf.py`):** HTTPS-by-default enforcement, triple-gated local HTTP opt-in, default denial of private/loopback networks with explicit host/CIDR allowlisting, unconditional metadata/link-local blocking, DNS resolution validation with IP-pinned outbound URLs + `Host` + TLS `sni_hostname`, redirect blocking (`follow_redirects=False`), and strict custom-header sanitization.
+- **Provider Expansion Tests & Live-Process E2E Verifier:** Dedicated contract, real-HTTP loopback transport, E2E, and security test suites for OpenAI, Anthropic, and custom providers (`58` passing non-live tests, `5` opt-in `@pytest.mark.live` smoke tests), plus reproducible live-process Uvicorn verification script (`scripts/verify_e2e_terminal.py`) and 13-area `docs/VERIFICATION_MATRIX.md`.
+- **Architecture Decision Record:** Added `docs/adr/ADR-005-provider-expansion-and-custom-ssrf-controls.md`.
+
+### Fixed
+- **SQLite Concurrency Hardening under HTTP Bursts:** Moved `PRAGMA journal_mode = WAL` to one-time raw-connection initialization at engine startup (eliminating per-connection `NullPool` header contention), switched standalone write paths in `UsageAndPricingService` and `AuditService` to `BEGIN IMMEDIATE`, and separated read-only API-key verification from debounced `BEGIN IMMEDIATE` `last_used_at` updates and failed-auth audit writes.
+- **Fail-Closed Error Preservation During DB Outages:** Guarded best-effort `last_used_at` and secondary denied-usage writes against `DatabaseUnavailableError` so database write outages consistently surface `503 budget_unverifiable` on billable requests.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
