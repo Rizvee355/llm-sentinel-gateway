@@ -22,8 +22,8 @@ This document tracks verified stage progress, exact test commands, known limitat
 | Stage 6 | Rate limiting & admission controls | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (26 passed) |
 | Stage 7 | Deterministic routing & safe fallback | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (30 passed) |
 | Stage 8 | OpenRouter & AWS Bedrock adapters | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (36 passed, 3 live skipped) |
-| Stage 9 | SSE streaming & operational visibility | In Progress | Implementing end-to-end SSE streaming with disconnect accounting, real metrics, and optional OTEL tracing |
-| Stage 10 | Security hardening & adversarial tests | Pending | — |
+| Stage 9 | SSE streaming & operational visibility | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (40 passed, 3 live skipped) |
+| Stage 10 | Security hardening & adversarial tests | In Progress | Running adversarial security suite, architectural boundary checks, coverage, and pip-audit |
 | Stage 11 | Docs, Docker verification & release prep | Pending | — |
 
 ## Unverified External Integrations (Live Credentials Required)

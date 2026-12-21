@@ -19,6 +19,7 @@ from sentinel.config import Settings
 from sentinel.core.interfaces.providers import ProviderAdapter
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.logging import configure_logging, get_logger
+from sentinel.infrastructure.observability import GatewayMetrics, configure_tracing
 from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.budgets import BudgetService
@@ -44,6 +45,7 @@ def create_app(
     """Construct and wire the FastAPI application without side effects at import time."""
     resolved_settings = settings if settings is not None else Settings()
     configure_logging(resolved_settings)
+    configure_tracing(resolved_settings)
 
     db_manager = DatabaseManager(resolved_settings)
     audit_service = AuditService(db_manager)
@@ -55,6 +57,7 @@ def create_app(
         default_rpm=resolved_settings.default_rate_limit_rpm,
         default_max_concurrency=resolved_settings.default_max_concurrency,
     )
+    metrics = GatewayMetrics()
 
     adapters: list[ProviderAdapter] = (
         list(provider_adapters)
@@ -79,6 +82,7 @@ def create_app(
         budget_service=budget_service,
         rate_limit_service=rate_limit_service,
         audit_service=audit_service,
+        metrics=metrics,
     )
 
     @asynccontextmanager
@@ -117,6 +121,7 @@ def create_app(
     app.state.provider_registry = provider_registry
     app.state.routing_service = routing_service
     app.state.orchestrator = orchestrator
+    app.state.metrics = metrics
 
     app.add_middleware(
         RequestContextMiddleware,

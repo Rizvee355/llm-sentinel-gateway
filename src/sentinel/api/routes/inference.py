@@ -6,11 +6,11 @@ import time
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from sentinel.api.dependencies import get_request_id, require_client_scope
-from sentinel.core.exceptions import CapabilityUnsupportedError, ValidationError
+from sentinel.core.exceptions import ValidationError
 from sentinel.core.interfaces.providers import ChatMessage, NormalizedChatRequest
 from sentinel.modules.auth import AuthenticatedPrincipal
 
@@ -91,7 +91,7 @@ async def create_chat_completion(
     payload: ChatCompletionRequest,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(require_client_scope("inference:chat")),
-) -> JSONResponse:
+) -> Response:
     """OpenAI-compatible chat completions endpoint with deterministic routing and budget control."""
     settings = request.app.state.settings
     requested_max_tokens = (
@@ -132,14 +132,21 @@ async def create_chat_completion(
         provider_extensions=payload.provider_extensions,
     )
 
-    if normalized_req.stream:
-        raise CapabilityUnsupportedError(
-            "SSE streaming is enabled in Stage 9; set stream=false for synchronous completions.",
-            code="streaming_not_enabled",
-        )
-
     req_id = get_request_id(request) or f"req_{int(time.time() * 1000)}"
     orchestrator = request.app.state.orchestrator
+
+    if normalized_req.stream:
+        active_stream = await orchestrator.prepare_chat_stream(
+            request_id=req_id,
+            principal=principal,
+            request=normalized_req,
+        )
+        return StreamingResponse(
+            active_stream.iter_sse_events(is_disconnected=request.is_disconnected),
+            media_type="text/event-stream",
+            headers=active_stream.response_headers(),
+        )
+
     result = await orchestrator.execute_chat_completion(
         request_id=req_id,
         principal=principal,

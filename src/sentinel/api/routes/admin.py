@@ -741,3 +741,20 @@ async def list_providers(request: Request) -> list[dict[str, Any]]:
         }
         for st in registry.health_summary()
     ]
+
+
+@router.get("/metrics")
+async def get_metrics_json(request: Request) -> dict[str, Any]:
+    """Return real operational gateway metrics snapshot (admin-protected)."""
+    return request.app.state.metrics.snapshot()
+
+
+@router.get("/metrics/prometheus")
+async def get_metrics_prometheus(request: Request) -> Any:
+    """Return Prometheus text exposition metrics backed by real instrumentation."""
+    from fastapi.responses import PlainTextResponse
+
+    return PlainTextResponse(
+        content=request.app.state.metrics.render_prometheus(),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
