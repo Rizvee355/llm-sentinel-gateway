@@ -14,6 +14,7 @@ from sentinel.core.exceptions import (
     AuthenticationError,
     AuthorizationError,
     ConflictError,
+    DatabaseUnavailableError,
     NotFoundError,
 )
 from sentinel.infrastructure.database import DatabaseManager
@@ -303,14 +304,17 @@ class AuthService:
             )
             raise AuthorizationError(f"API key lacks required scope '{required_scope}'")
 
-        # Step 2: Update last_used_at via BEGIN IMMEDIATE (debounced to 1s to avoid write
-        # serialization overhead during high-concurrency request bursts).
+        # Step 2: Best-effort update of last_used_at via BEGIN IMMEDIATE (debounced to 1s to
+        # avoid write serialization overhead during high-concurrency bursts).
         last_used = _as_utc(record.last_used_at)
         if last_used is None or (now - last_used).total_seconds() >= 1.0:
-            with self._db.immediate_transaction() as write_session:
-                key_row = write_session.get(GatewayApiKeyModel, record.id)
-                if key_row is not None:
-                    key_row.last_used_at = now
+            try:
+                with self._db.immediate_transaction() as write_session:
+                    key_row = write_session.get(GatewayApiKeyModel, record.id)
+                    if key_row is not None:
+                        key_row.last_used_at = now
+            except DatabaseUnavailableError:
+                return principal
 
         return principal
 

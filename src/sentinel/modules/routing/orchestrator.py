@@ -30,6 +30,7 @@ from sentinel.core.exceptions import (
     BudgetExceededError,
     BudgetVerificationError,
     CapabilityUnsupportedError,
+    DatabaseUnavailableError,
     ErrorCategory,
     PolicyDeniedError,
     PricingUnavailableError,
@@ -1110,23 +1111,30 @@ class GatewayOrchestrator:
         estimated_output_tokens: int = 0,
         estimated_cost_micro_usd: int = 0,
     ) -> None:
-        self._usage.record_usage(
-            request_id=request_id,
-            idempotency_key=f"usage:{request_id}",
-            user_id=principal.user_id,
-            api_key_id=principal.api_key_id,
-            provider=str(target.provider),
-            model_id=target.model_id,
-            pricing_version_id=pricing_version_id,
-            outcome=outcome,
-            billing_certainty="none",
-            estimated_input_tokens=estimated_input_tokens,
-            estimated_output_tokens=estimated_output_tokens,
-            estimated_cost_micro_usd=estimated_cost_micro_usd,
-            reserved_cost_micro_usd=0,
-            attempts_count=len(attempts_log),
-            routing_decision={"denied_reason": reason, "attempts": attempts_log},
-        )
+        try:
+            self._usage.record_usage(
+                request_id=request_id,
+                idempotency_key=f"usage:{request_id}",
+                user_id=principal.user_id,
+                api_key_id=principal.api_key_id,
+                provider=str(target.provider),
+                model_id=target.model_id,
+                pricing_version_id=pricing_version_id,
+                outcome=outcome,
+                billing_certainty="none",
+                estimated_input_tokens=estimated_input_tokens,
+                estimated_output_tokens=estimated_output_tokens,
+                estimated_cost_micro_usd=estimated_cost_micro_usd,
+                reserved_cost_micro_usd=0,
+                attempts_count=len(attempts_log),
+                routing_decision={"denied_reason": reason, "attempts": attempts_log},
+            )
+        except DatabaseUnavailableError:
+            logger.warning(
+                "denied_usage_record_skipped_db_unavailable",
+                request_id=request_id,
+                reason=reason,
+            )
         self._metrics.record_request_outcome(
             provider=str(target.provider),
             outcome=outcome.value,
