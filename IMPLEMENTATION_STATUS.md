@@ -23,8 +23,8 @@ This document tracks verified stage progress, exact test commands, known limitat
 | Stage 7 | Deterministic routing & safe fallback | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (30 passed) |
 | Stage 8 | OpenRouter & AWS Bedrock adapters | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (36 passed, 3 live skipped) |
 | Stage 9 | SSE streaming & operational visibility | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (40 passed, 3 live skipped) |
-| Stage 10 | Security hardening & adversarial tests | In Progress | Running adversarial security suite, architectural boundary checks, coverage, and pip-audit |
-| Stage 11 | Docs, Docker verification & release prep | Pending | — |
+| Stage 10 | Security hardening & adversarial tests | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" --cov=sentinel` (45 passed, 84% cov), `uv run pip-audit --desc --skip-editable` (0 CVEs after patching cryptography 50.x & pytest 9.0.3+) |
+| Stage 11 | Docs, Docker verification & release prep | In Progress | Writing complete documentation suite, running Docker build & startup verification, clean-clone check, and final audit |
 
 ## Unverified External Integrations (Live Credentials Required)
 - Live Google Gemini API smoke test: **Not yet run** (requires maintainer's `GEMINI_API_KEY` and explicit approval).

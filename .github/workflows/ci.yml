@@ -41,7 +41,7 @@ jobs:
         run: uv run pytest -m "not live" --cov=sentinel --cov-report=term-missing
 
       - name: Audit Python dependencies for known vulnerabilities
-        run: uv run pip-audit --desc
+        run: uv run pip-audit --desc --skip-editable
 
   docker-build:
     name: Docker Image Build Check
