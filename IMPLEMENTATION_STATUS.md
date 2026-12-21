@@ -20,8 +20,8 @@ This document tracks verified stage progress, exact test commands, known limitat
 | Stage 4 | Usage ledger & versioned pricing | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (21 passed, 1 live skipped) |
 | Stage 5 | Budget policies & atomic reservations | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (24 passed; 24-thread race + SQLite lock fail-closed verified) |
 | Stage 6 | Rate limiting & admission controls | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (26 passed) |
-| Stage 7 | Deterministic routing & safe fallback | In Progress | Implementing routing policies, policy-preserving fallback, and `/v1/chat/completions` + `/v1/models` |
-| Stage 8 | OpenRouter & AWS Bedrock adapters | Pending | — |
+| Stage 7 | Deterministic routing & safe fallback | Complete | `uv run ruff check`, `uv run pyright` (0 errors), `uv run pytest -m "not live" -v` (30 passed) |
+| Stage 8 | OpenRouter & AWS Bedrock adapters | In Progress | Implementing OpenRouterAdapter and BedrockAdapter with contract tests |
 | Stage 9 | SSE streaming & operational visibility | Pending | — |
 | Stage 10 | Security hardening & adversarial tests | Pending | — |
 | Stage 11 | Docs, Docker verification & release prep | Pending | — |

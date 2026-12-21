@@ -14,20 +14,28 @@ from sentinel.api.errors import register_exception_handlers
 from sentinel.api.middleware import RequestContextMiddleware
 from sentinel.api.routes.admin import router as admin_router
 from sentinel.api.routes.health import router as health_router
+from sentinel.api.routes.inference import router as inference_router
 from sentinel.config import Settings
+from sentinel.core.interfaces.providers import ProviderAdapter
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.logging import configure_logging, get_logger
 from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.budgets import BudgetService
 from sentinel.modules.credentials import build_credential_resolver
+from sentinel.modules.providers import GeminiAdapter, ProviderRegistry
 from sentinel.modules.rate_limits import RateLimitService
+from sentinel.modules.routing import GatewayOrchestrator, RoutingService
 from sentinel.modules.usage import UsageAndPricingService
 
 logger = get_logger(__name__)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    provider_adapters: list[ProviderAdapter] | None = None,
+) -> FastAPI:
     """Construct and wire the FastAPI application without side effects at import time."""
     resolved_settings = settings if settings is not None else Settings()
     configure_logging(resolved_settings)
@@ -43,6 +51,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         default_max_concurrency=resolved_settings.default_max_concurrency,
     )
 
+    adapters: list[ProviderAdapter] = (
+        list(provider_adapters) if provider_adapters is not None else [GeminiAdapter()]
+    )
+    provider_registry = ProviderRegistry(adapters)
+    routing_service = RoutingService(db_manager, provider_registry, audit_service)
+    orchestrator = GatewayOrchestrator(
+        settings=resolved_settings,
+        registry=provider_registry,
+        routing_service=routing_service,
+        credential_resolver=credential_resolver,
+        usage_service=usage_service,
+        budget_service=budget_service,
+        rate_limit_service=rate_limit_service,
+        audit_service=audit_service,
+    )
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.info(
@@ -50,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             version=__version__,
             env=resolved_settings.env,
             credential_mode=resolved_settings.credential_mode,
+            providers=[p.value for p in provider_registry.list_providers()],
         )
         yield
         logger.info("gateway_stopping")
@@ -75,6 +100,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.usage_service = usage_service
     app.state.budget_service = budget_service
     app.state.rate_limit_service = rate_limit_service
+    app.state.provider_registry = provider_registry
+    app.state.routing_service = routing_service
+    app.state.orchestrator = orchestrator
 
     app.add_middleware(
         RequestContextMiddleware,
@@ -93,6 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(admin_router)
+    app.include_router(inference_router)
 
     return app
 

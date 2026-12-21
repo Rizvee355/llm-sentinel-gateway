@@ -641,3 +641,103 @@ async def list_reservations(
             limit=limit,
         )
     ]
+
+
+class RouteTargetPayload(BaseModel):
+    provider: ProviderId
+    model_id: str = Field(min_length=1, max_length=128)
+
+
+class UpsertRoutingPolicyRequest(BaseModel):
+    alias: str = Field(min_length=1, max_length=128)
+    targets: list[RouteTargetPayload] = Field(min_length=1, max_length=5)
+    max_retries_per_target: int = Field(default=1, ge=0, le=3)
+    allow_fallback: bool = True
+    allow_cost_increase_on_fallback: bool = False
+    timeout_seconds: int | None = Field(default=None, ge=1, le=300)
+
+
+class RoutingPolicyResponse(BaseModel):
+    id: str
+    alias: str
+    targets: list[RouteTargetPayload]
+    max_retries_per_target: int
+    allow_fallback: bool
+    allow_cost_increase_on_fallback: bool
+    timeout_seconds: int | None
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+@router.post(
+    "/routing-policies",
+    response_model=RoutingPolicyResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upsert_routing_policy(
+    payload: UpsertRoutingPolicyRequest,
+    request: Request,
+) -> RoutingPolicyResponse:
+    from sentinel.modules.routing import RouteTarget
+
+    view = request.app.state.routing_service.upsert_policy(
+        alias=payload.alias,
+        targets=[RouteTarget(provider=t.provider, model_id=t.model_id) for t in payload.targets],
+        max_retries_per_target=payload.max_retries_per_target,
+        allow_fallback=payload.allow_fallback,
+        allow_cost_increase_on_fallback=payload.allow_cost_increase_on_fallback,
+        timeout_seconds=payload.timeout_seconds,
+        request_id=get_request_id(request),
+    )
+    return RoutingPolicyResponse(
+        id=view.id,
+        alias=view.alias,
+        targets=[
+            RouteTargetPayload(provider=t.provider, model_id=t.model_id) for t in view.targets
+        ],
+        max_retries_per_target=view.max_retries_per_target,
+        allow_fallback=view.allow_fallback,
+        allow_cost_increase_on_fallback=view.allow_cost_increase_on_fallback,
+        timeout_seconds=view.timeout_seconds,
+        is_active=view.is_active,
+        created_at=view.created_at,
+        updated_at=view.updated_at,
+    )
+
+
+@router.get("/routing-policies", response_model=list[RoutingPolicyResponse])
+async def list_routing_policies(
+    request: Request,
+    active_only: bool = True,
+) -> list[RoutingPolicyResponse]:
+    return [
+        RoutingPolicyResponse(
+            id=v.id,
+            alias=v.alias,
+            targets=[
+                RouteTargetPayload(provider=t.provider, model_id=t.model_id) for t in v.targets
+            ],
+            max_retries_per_target=v.max_retries_per_target,
+            allow_fallback=v.allow_fallback,
+            allow_cost_increase_on_fallback=v.allow_cost_increase_on_fallback,
+            timeout_seconds=v.timeout_seconds,
+            is_active=v.is_active,
+            created_at=v.created_at,
+            updated_at=v.updated_at,
+        )
+        for v in request.app.state.routing_service.list_policies(active_only=active_only)
+    ]
+
+
+@router.get("/providers")
+async def list_providers(request: Request) -> list[dict[str, Any]]:
+    registry = request.app.state.provider_registry
+    return [
+        {
+            "provider": st.provider.value,
+            "configured": st.configured,
+            "detail": st.detail,
+        }
+        for st in registry.health_summary()
+    ]

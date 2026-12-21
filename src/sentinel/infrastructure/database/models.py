@@ -268,3 +268,28 @@ class BudgetReservationModel(Base):
         Index("ix_budget_reservations_key_created", "api_key_id", "created_at"),
         Index("ix_budget_reservations_request_id", "request_id"),
     )
+
+
+class RoutingPolicyModel(Base):
+    """Deterministic ordered provider/model routing policy and fallback rules."""
+
+    __tablename__ = "routing_policies"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    alias: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    targets_json: Mapped[str] = mapped_column(Text, nullable=False)
+    max_retries_per_target: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    allow_fallback: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    allow_cost_increase_on_fallback: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    timeout_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (Index("ix_routing_policies_alias_active", "alias", "is_active"),)
