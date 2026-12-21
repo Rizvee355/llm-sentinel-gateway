@@ -31,8 +31,20 @@ def test_clean_database_migration_upgrade_and_downgrade(tmp_path: Path) -> None:
         assert db.check_readiness() is True
         insp = inspect(db.engine)
         tables = set(insp.get_table_names())
-        assert "audit_events" in tables
-        assert "alembic_version" in tables
+        expected_tables = {
+            "alembic_version",
+            "audit_events",
+            "gateway_users",
+            "gateway_api_keys",
+            "provider_credentials",
+            "pricing_versions",
+            "usage_records",
+            "budgets",
+            "budget_reservations",
+            "routing_policies",
+            "custom_providers",
+        }
+        assert expected_tables.issubset(tables)
 
         # Verify SQLite safety pragmas are active
         with db.engine.connect() as conn:
