@@ -21,6 +21,7 @@ from sentinel.modules.audit import AuditService
 from sentinel.modules.auth import AuthService
 from sentinel.modules.budgets import BudgetService
 from sentinel.modules.credentials import build_credential_resolver
+from sentinel.modules.rate_limits import RateLimitService
 from sentinel.modules.usage import UsageAndPricingService
 
 logger = get_logger(__name__)
@@ -37,6 +38,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     credential_resolver = build_credential_resolver(resolved_settings, db_manager, audit_service)
     usage_service = UsageAndPricingService(db_manager, audit_service)
     budget_service = BudgetService(db_manager, audit_service)
+    rate_limit_service = RateLimitService(
+        default_rpm=resolved_settings.default_rate_limit_rpm,
+        default_max_concurrency=resolved_settings.default_max_concurrency,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -69,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.credential_resolver = credential_resolver
     app.state.usage_service = usage_service
     app.state.budget_service = budget_service
+    app.state.rate_limit_service = rate_limit_service
 
     app.add_middleware(
         RequestContextMiddleware,
