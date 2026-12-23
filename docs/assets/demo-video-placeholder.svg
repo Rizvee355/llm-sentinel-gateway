@@ -1,97 +1,633 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="LLM Sentinel Gateway Launch Demo Video Preview — Coming Soon">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="poster-title poster-desc">
+  <title id="poster-title">LLM Sentinel Gateway — Video Overview Poster</title>
+  <desc id="poster-desc">16:9 developer-infrastructure video cover for LLM Sentinel Gateway in black, graphite, and wine red with dimensional neural-network logo, flowing connected-node waves, frosted-glass request-flow panel, and play CTA.</desc>
+
   <defs>
-    <linearGradient id="vbg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090f1a"/>
-      <stop offset="50%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#0b1f26"/>
+    <!-- Canvas & Atmospheric Gradients -->
+    <linearGradient id="vBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D0D0D"/>
+      <stop offset="50%" stop-color="#101010"/>
+      <stop offset="100%" stop-color="#171717"/>
     </linearGradient>
-    <linearGradient id="vaccent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
+
+    <radialGradient id="vLogoAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#9B0000" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#101010" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="vFlowAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.13"/>
+      <stop offset="58%" stop-color="#393939" stop-opacity="0.065"/>
+      <stop offset="100%" stop-color="#101010" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Wave Stroke Gradients -->
+    <linearGradient id="vWaveGraphite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#444444" stop-opacity="0.52"/>
+      <stop offset="28%" stop-color="#4E4E4E" stop-opacity="0.40"/>
+      <stop offset="58%" stop-color="#606060" stop-opacity="0.62"/>
+      <stop offset="86%" stop-color="#626262" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.20"/>
     </linearGradient>
-    <pattern id="vgrid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.45"/>
-    </pattern>
+
+    <linearGradient id="vWaveWine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.20"/>
+      <stop offset="36%" stop-color="#9B0000" stop-opacity="0.38"/>
+      <stop offset="72%" stop-color="#B81414" stop-opacity="0.62"/>
+      <stop offset="94%" stop-color="#9B0000" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#9B0000" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <linearGradient id="vDividerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#393939" stop-opacity="0.12"/>
+      <stop offset="20%" stop-color="#393939" stop-opacity="0.55"/>
+      <stop offset="80%" stop-color="#393939" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <linearGradient id="vAccentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C41616"/>
+      <stop offset="100%" stop-color="#8A0000"/>
+    </linearGradient>
+
+    <!-- Brand Mark Dimensional Gradients -->
+    <linearGradient id="vLogoBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1414" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="vFacetLit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B81414"/>
+      <stop offset="100%" stop-color="#6B0000"/>
+    </linearGradient>
+    <linearGradient id="vFacetMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#4A0000"/>
+    </linearGradient>
+    <linearGradient id="vFacetDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#780000"/>
+      <stop offset="100%" stop-color="#280808"/>
+    </linearGradient>
+    <linearGradient id="vFacetDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#393939"/>
+      <stop offset="100%" stop-color="#161616"/>
+    </linearGradient>
+    <linearGradient id="vWineStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C91D1D"/>
+      <stop offset="50%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#750000"/>
+    </linearGradient>
+    <radialGradient id="vNodeBright" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#DE3535"/>
+      <stop offset="50%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#580000"/>
+    </radialGradient>
+    <radialGradient id="vNodeWine" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#B81414"/>
+      <stop offset="58%" stop-color="#8A0000"/>
+      <stop offset="100%" stop-color="#4A0000"/>
+    </radialGradient>
+    <radialGradient id="vCoreSphere" cx="36%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#E04242"/>
+      <stop offset="46%" stop-color="#A60808"/>
+      <stop offset="100%" stop-color="#540000"/>
+    </radialGradient>
+
+    <!-- Matte Frosted-Glass Card Gradients -->
+    <linearGradient id="vGlassPanelFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#282828" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#1B1B1B" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#141414" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="vGlassPanelBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="28%" stop-color="#5A5A5A" stop-opacity="0.45"/>
+      <stop offset="72%" stop-color="#393939" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="vGlassSheen" x1="0" y1="0" x2="0.45" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.012"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="vNodeGlassFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#292929" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1D1D1D" stop-opacity="0.83"/>
+    </linearGradient>
+    <linearGradient id="vNodeGlassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="36%" stop-color="#4A4A4A" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <linearGradient id="vSentinelGlassFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3D1414" stop-opacity="0.84"/>
+      <stop offset="55%" stop-color="#251010" stop-opacity="0.89"/>
+      <stop offset="100%" stop-color="#1B1010" stop-opacity="0.93"/>
+    </linearGradient>
+    <linearGradient id="vSentinelGlassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D63636" stop-opacity="0.75"/>
+      <stop offset="48%" stop-color="#9B0000" stop-opacity="0.84"/>
+      <stop offset="100%" stop-color="#5E0A0A" stop-opacity="0.54"/>
+    </linearGradient>
+
+    <radialGradient id="vPlayFill" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#C41818"/>
+      <stop offset="60%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#6E0000"/>
+    </radialGradient>
+
+    <!-- Restrained, Cross-Browser Safe Filters -->
+    <filter id="vCardShadow" x="-8%" y="-24%" width="116%" height="164%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.46"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="vNodeShadow" x="-14%" y="-24%" width="128%" height="156%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.8"/>
+      <feOffset dy="2.5"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.32"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="vLogoShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="8"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.44"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="vGlassBackdropBlur" x="-6%" y="-12%" width="112%" height="124%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+
+    <!-- Clip Paths -->
+    <clipPath id="vCanvasClip">
+      <rect width="1280" height="720" rx="16"/>
+    </clipPath>
+    <clipPath id="vPanelClip">
+      <rect x="76" y="370" width="1128" height="180" rx="16"/>
+    </clipPath>
   </defs>
 
-  <rect width="1280" height="720" rx="20" fill="url(#vbg)"/>
-  <rect width="1280" height="720" rx="20" fill="url(#vgrid)"/>
+  <!-- Main Canvas (clipped to 16px radius) -->
+  <g clip-path="url(#vCanvasClip)">
+    <!-- Base Obsidian Fill -->
+    <rect width="1280" height="720" fill="url(#vBg)"/>
 
-  <!-- Top Status Bar -->
-  <g transform="translate(64, 48)">
-    <rect x="0" y="0" width="296" height="36" rx="18" fill="#0f2922" stroke="#10b981" stroke-opacity="0.6"/>
-    <circle cx="22" cy="18" r="5" fill="#10b981"/>
-    <text x="38" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#34d399">
-      LAUNCH VIDEO · IN PREPARATION
-    </text>
-    <text x="1152" y="23" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#64748b">
-      16:9 · 1080p · ~55s Technical Walkthrough
-    </text>
+    <!-- Controlled Atmospheric Depth Blooms -->
+    <ellipse cx="1084" cy="192" rx="220" ry="185" fill="url(#vLogoAura)"/>
+    <ellipse cx="560" cy="462" rx="340" ry="145" fill="url(#vFlowAura)"/>
+
+    <!-- Background Flowing Neural Waves -->
+    <g id="poster-bg-waves">
+      <!-- Distant calm lower-right horizon wave -->
+      <g opacity="0.62">
+      <line x1="780" y1="587.5" x2="780" y2="600.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.12"/>
+      <line x1="780" y1="587.5" x2="960" y2="593.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.10"/>
+      <line x1="780" y1="600.7" x2="780" y2="612" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.12"/>
+      <line x1="780" y1="612" x2="780" y2="622.2" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="780" y1="612" x2="960" y2="617.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.10"/>
+      <line x1="780" y1="622.2" x2="780" y2="632.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.12"/>
+      <line x1="960" y1="581.2" x2="960" y2="593.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="960" y1="593.1" x2="960" y2="604.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="960" y1="593.1" x2="1140" y2="616.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.12"/>
+      <line x1="960" y1="604.7" x2="960" y2="617.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="960" y1="617.2" x2="960" y2="631.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="960" y1="617.2" x2="1140" y2="654.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.12"/>
+      <line x1="1140" y1="588" x2="1140" y2="601.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="1140" y1="588" x2="1320" y2="621.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.11"/>
+      <line x1="1140" y1="601.6" x2="1140" y2="616.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="1140" y1="616.8" x2="1140" y2="634.2" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.19"/>
+      <line x1="1140" y1="616.8" x2="1320" y2="665" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.11"/>
+      <line x1="1140" y1="634.2" x2="1140" y2="654.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.14"/>
+      <path d="M 420 632 C 450 627.7, 540 613.5, 600 606.1 C 660 598.7, 720 591.6, 780 587.5 C 840 583.3, 900 581.1, 960 581.2 C 1020 581.3, 1080 584.3, 1140 588 C 1200 591.6, 1290 600.7, 1320 603.3" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.20"/>
+      <path d="M 420 648.8 C 450 644.3, 540 629.9, 600 621.9 C 660 613.9, 720 605.5, 780 600.7 C 840 596, 900 593, 960 593.1 C 1020 593.2, 1080 596.8, 1140 601.6 C 1200 606.3, 1290 618.2, 1320 621.5" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.24"/>
+      <path d="M 420 664.4 C 450 659.6, 540 644, 600 635.3 C 660 626.5, 720 617.1, 780 612 C 840 606.9, 900 603.9, 960 604.7 C 1020 605.5, 1080 610.5, 1140 616.8 C 1200 623, 1290 637.9, 1320 642.1" fill="none" stroke="url(#vWaveWine)" stroke-width="1.3"/>
+      <path d="M 420 678 C 450 672.7, 540 655.6, 600 646.3 C 660 637, 720 627, 780 622.2 C 840 617.3, 900 615.2, 960 617.2 C 1020 619.2, 1080 626.3, 1140 634.2 C 1200 642.2, 1290 659.9, 1320 665" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.32"/>
+      <path d="M 420 689.1 C 450 683.5, 540 665, 600 655.6 C 660 646.2, 720 636.4, 780 632.4 C 840 628.4, 900 628, 960 631.6 C 1020 635.2, 1080 644.6, 1140 654.2 C 1200 663.8, 1290 683.3, 1320 689.1" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.36"/>
+      <circle cx="780" cy="600.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="960" cy="604.7" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="960" cy="631.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="616.8" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1140" cy="588" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      </g>
+      <!-- Primary diagonal perspective neural ribbon mesh -->
+      <g>
+      <line x1="100" y1="439" x2="100" y2="466.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="466.4" x2="100" y2="490.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="466.4" x2="240" y2="489.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="100" y1="490.3" x2="100" y2="509.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="509.8" x2="100" y2="524.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="509.8" x2="240" y2="522" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="100" y1="524.8" x2="100" y2="535.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="535.7" x2="100" y2="543.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="535.7" x2="240" y2="543" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="100" y1="543.7" x2="100" y2="550.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="550.1" x2="100" y2="556.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="100" y1="550.1" x2="240" y2="563" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="390" y1="421.4" x2="390" y2="447.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="447.9" x2="390" y2="469.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="447.9" x2="540" y2="430.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.15"/>
+      <line x1="390" y1="469.3" x2="390" y2="486.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="486.2" x2="390" y2="500.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="486.2" x2="540" y2="460.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.15"/>
+      <line x1="390" y1="500.2" x2="390" y2="512.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="512.7" x2="390" y2="525.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="512.7" x2="540" y2="491.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.15"/>
+      <line x1="390" y1="525.2" x2="390" y2="538.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="538.7" x2="390" y2="553.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="390" y1="538.7" x2="540" y2="527.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.15"/>
+      <line x1="690" y1="340.9" x2="690" y2="359.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="359.8" x2="690" y2="376.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="359.8" x2="840" y2="311.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.18"/>
+      <line x1="690" y1="376.1" x2="690" y2="391.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="391.7" x2="690" y2="407.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="391.7" x2="840" y2="346.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.18"/>
+      <line x1="690" y1="407.8" x2="690" y2="425.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="425.3" x2="690" y2="444.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="425.3" x2="840" y2="387.9" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.18"/>
+      <line x1="690" y1="444.4" x2="690" y2="464.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="464.9" x2="690" y2="486" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.21"/>
+      <line x1="690" y1="464.9" x2="840" y2="431.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.18"/>
+      <line x1="840" y1="280.6" x2="840" y2="296.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="840" y1="280.6" x2="990" y2="228.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.21"/>
+      <line x1="840" y1="296.3" x2="840" y2="311.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="840" y1="311.8" x2="840" y2="328.3" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.34"/>
+      <line x1="840" y1="311.8" x2="990" y2="262.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.21"/>
+      <line x1="840" y1="328.3" x2="840" y2="346.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="840" y1="346.5" x2="840" y2="366.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="840" y1="346.5" x2="990" y2="303.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.21"/>
+      <line x1="840" y1="366.5" x2="840" y2="387.9" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.34"/>
+      <line x1="840" y1="387.9" x2="840" y2="409.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="840" y1="387.9" x2="990" y2="346.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.21"/>
+      <line x1="840" y1="409.8" x2="840" y2="431.3" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.34"/>
+      <line x1="990" y1="213.8" x2="990" y2="228.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="228.2" x2="990" y2="244.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="228.2" x2="1130" y2="183.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="990" y1="244.1" x2="990" y2="262.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="262.1" x2="990" y2="282.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="262.1" x2="1130" y2="222.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="990" y1="282.1" x2="990" y2="303.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="303.4" x2="990" y2="325.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="303.4" x2="1130" y2="263.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="990" y1="325.2" x2="990" y2="346.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="346.5" x2="990" y2="366.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="990" y1="346.5" x2="1130" y2="299.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1130" y1="151.6" x2="1130" y2="166.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.25"/>
+      <line x1="1130" y1="151.6" x2="1240" y2="121.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1130" y1="166.2" x2="1130" y2="183.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.25"/>
+      <line x1="1130" y1="183.1" x2="1130" y2="202.2" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.35"/>
+      <line x1="1130" y1="183.1" x2="1240" y2="158.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1130" y1="202.2" x2="1130" y2="222.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.25"/>
+      <line x1="1130" y1="222.6" x2="1130" y2="243.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.25"/>
+      <line x1="1130" y1="222.6" x2="1240" y2="196.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1130" y1="243.4" x2="1130" y2="263.6" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.35"/>
+      <line x1="1130" y1="263.6" x2="1130" y2="282.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.25"/>
+      <line x1="1130" y1="263.6" x2="1240" y2="229.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1130" y1="282.3" x2="1130" y2="299.6" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.35"/>
+      <line x1="1240" y1="106.4" x2="1240" y2="121.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="121.6" x2="1240" y2="139.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="121.6" x2="1340" y2="102.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1240" y1="139.1" x2="1240" y2="158.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="158.1" x2="1240" y2="177.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="158.1" x2="1340" y2="138.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1240" y1="177.6" x2="1240" y2="196.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="196.5" x2="1240" y2="214" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="196.5" x2="1340" y2="168.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1240" y1="214" x2="1240" y2="229.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="229.8" x2="1240" y2="244.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="1240" y1="229.8" x2="1340" y2="192.7" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <path d="M -40 430.5 C -16.7 431.9, 53.3 437.8, 100 439 C 146.7 440.1, 191.7 440.2, 240 437.3 C 288.3 434.3, 340 429.4, 390 421.4 C 440 413.3, 490 402.4, 540 389 C 590 375.6, 640 359, 690 340.9 C 740 322.9, 790 301.8, 840 280.6 C 890 259.4, 941.7 235.3, 990 213.8 C 1038.3 192.3, 1088.3 169.5, 1130 151.6 C 1171.7 133.7, 1205 120.1, 1240 106.4 C 1275 92.8, 1323.3 75.9, 1340 69.8" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.28"/>
+      <path d="M -40 454.1 C -16.7 456.2, 53.3 464.5, 100 466.4 C 146.7 468.3, 191.7 468.7, 240 465.6 C 288.3 462.6, 340 456.9, 390 447.9 C 440 439, 490 426.6, 540 411.9 C 590 397.2, 640 379, 690 359.8 C 740 340.5, 790 318.3, 840 296.3 C 890 274.4, 941.7 249.9, 990 228.2 C 1038.3 206.5, 1088.3 183.9, 1130 166.2 C 1171.7 148.4, 1205 135.1, 1240 121.6 C 1275 108.1, 1323.3 91.4, 1340 85.4" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.31"/>
+      <path d="M -40 476.3 C -16.7 478.6, 53.3 488.1, 100 490.3 C 146.7 492.4, 191.7 492.6, 240 489.1 C 288.3 485.6, 340 479, 390 469.3 C 440 459.5, 490 446, 540 430.5 C 590 415, 640 395.9, 690 376.1 C 740 356.4, 790 333.8, 840 311.8 C 890 289.8, 941.7 265.5, 990 244.1 C 1038.3 222.6, 1088.3 200.6, 1130 183.1 C 1171.7 165.6, 1205 152.5, 1240 139.1 C 1275 125.7, 1323.3 108.8, 1340 102.8" fill="none" stroke="url(#vWaveWine)" stroke-width="1.3"/>
+      <path d="M -40 495.4 C -16.7 497.8, 53.3 507.8, 100 509.8 C 146.7 511.9, 191.7 511.6, 240 507.7 C 288.3 503.8, 340 496.5, 390 486.2 C 440 476, 490 462, 540 446.2 C 590 430.5, 640 411.4, 690 391.7 C 740 372, 790 349.9, 840 328.3 C 890 306.7, 941.7 283.1, 990 262.1 C 1038.3 241.1, 1088.3 219.5, 1130 202.2 C 1171.7 184.9, 1205 171.7, 1240 158.1 C 1275 144.6, 1323.3 127, 1340 120.8" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.38"/>
+      <path d="M -40 510.7 C -16.7 513, 53.3 522.9, 100 524.8 C 146.7 526.7, 191.7 526.1, 240 522 C 288.3 517.9, 340 510.4, 390 500.2 C 440 490, 490 476.2, 540 460.8 C 590 445.4, 640 426.8, 690 407.8 C 740 388.7, 790 367.4, 840 346.5 C 890 325.5, 941.7 302.7, 990 282.1 C 1038.3 261.4, 1088.3 240, 1130 222.6 C 1171.7 205.2, 1205 191.7, 1240 177.6 C 1275 163.6, 1323.3 144.8, 1340 138.3" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.41"/>
+      <path d="M -40 521.6 C -16.7 524, 53.3 533.8, 100 535.7 C 146.7 537.6, 191.7 537.1, 240 533.3 C 288.3 529.5, 340 522.4, 390 512.7 C 440 503.1, 490 490.1, 540 475.5 C 590 460.9, 640 443.4, 690 425.3 C 740 407.1, 790 386.8, 840 366.5 C 890 346.2, 941.7 323.9, 990 303.4 C 1038.3 282.9, 1088.3 261.2, 1130 243.4 C 1171.7 225.6, 1205 211.4, 1240 196.5 C 1275 181.7, 1323.3 161.4, 1340 154.3" fill="none" stroke="url(#vWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 528.8 C -16.7 531.3, 53.3 541.3, 100 543.7 C 146.7 546, 191.7 546, 240 543 C 288.3 539.9, 340 533.8, 390 525.2 C 440 516.6, 490 504.8, 540 491.3 C 590 477.9, 640 461.6, 690 444.4 C 740 427.1, 790 407.8, 840 387.9 C 890 368, 941.7 346, 990 325.2 C 1038.3 304.5, 1088.3 282.1, 1130 263.6 C 1171.7 245, 1205 229.8, 1240 214 C 1275 198.1, 1323.3 176.1, 1340 168.5" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.48"/>
+      <path d="M -40 533.1 C -16.7 535.9, 53.3 546.8, 100 550.1 C 146.7 553.3, 191.7 554.4, 240 552.5 C 288.3 550.6, 340 545.9, 390 538.7 C 440 531.4, 490 521, 540 508.8 C 590 496.5, 640 481.4, 690 464.9 C 740 448.4, 790 429.6, 840 409.8 C 890 390.1, 941.7 367.8, 990 346.5 C 1038.3 325.3, 1088.3 301.8, 1130 282.3 C 1171.7 262.9, 1205 246.6, 1240 229.8 C 1275 212.9, 1323.3 189.2, 1340 181.1" fill="none" stroke="url(#vWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 536 C -16.7 539.4, 53.3 551.9, 100 556.4 C 146.7 560.9, 191.7 563.4, 240 563 C 288.3 562.5, 340 559.6, 390 553.7 C 440 547.8, 490 538.8, 540 527.5 C 590 516.2, 640 502, 690 486 C 740 469.9, 790 451.2, 840 431.3 C 890 411.4, 941.7 388.5, 990 366.6 C 1038.3 344.6, 1088.3 320, 1130 299.6 C 1171.7 279.2, 1205 262, 1240 244.2 C 1275 226.4, 1323.3 201.3, 1340 192.7" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.54"/>
+      <circle cx="100" cy="490.3" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="100" cy="535.7" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="100" cy="550.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="240" cy="465.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="240" cy="522" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="240" cy="552.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="390" cy="469.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="390" cy="469.3" r="2.5" fill="#B81414"/>
+      <circle cx="390" cy="469.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="390" cy="512.7" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="390" cy="553.7" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="540" cy="389" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="540" cy="446.2" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="540" cy="491.3" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="690" cy="376.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="690" cy="407.8" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="690" cy="425.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="690" cy="425.3" r="2.5" fill="#B81414"/>
+      <circle cx="690" cy="425.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="690" cy="464.9" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="840" cy="296.3" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="840" cy="311.8" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="840" cy="311.8" r="2.5" fill="#B81414"/>
+      <circle cx="840" cy="311.8" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="840" cy="346.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="840" cy="387.9" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="840" cy="409.8" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="990" cy="213.8" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="990" cy="244.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="990" cy="262.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="990" cy="303.4" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="990" cy="303.4" r="2.5" fill="#B81414"/>
+      <circle cx="990" cy="303.4" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="990" cy="366.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="1130" cy="166.2" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1130" cy="183.1" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1130" cy="183.1" r="2.5" fill="#B81414"/>
+      <circle cx="1130" cy="183.1" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1130" cy="243.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1130" cy="282.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1130" cy="282.3" r="2.5" fill="#B81414"/>
+      <circle cx="1130" cy="282.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1130" cy="299.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1240" cy="139.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1240" cy="196.5" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1240" cy="229.8" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1240" cy="229.8" r="2.5" fill="#B81414"/>
+      <circle cx="1240" cy="229.8" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      </g>
+    </g>
+
+    <!-- Simulated Frosted-Glass Backdrop Diffusion behind Request Flow Panel -->
+    <g clip-path="url(#vPanelClip)">
+      <g filter="url(#vGlassBackdropBlur)" opacity="0.95">
+        <rect x="66" y="360" width="1148" height="200" fill="#171717"/>
+        <ellipse cx="546" cy="462" rx="215" ry="74" fill="#9B0000" fill-opacity="0.22"/>
+        <g opacity="1.0">
+      <path d="M -40 430.5 C -16.7 431.9, 53.3 437.8, 100 439 C 146.7 440.1, 191.7 440.2, 240 437.3 C 288.3 434.3, 340 429.4, 390 421.4 C 440 413.3, 490 402.4, 540 389 C 590 375.6, 640 359, 690 340.9 C 740 322.9, 790 301.8, 840 280.6 C 890 259.4, 941.7 235.3, 990 213.8 C 1038.3 192.3, 1088.3 169.5, 1130 151.6 C 1171.7 133.7, 1205 120.1, 1240 106.4 C 1275 92.8, 1323.3 75.9, 1340 69.8" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.28"/>
+      <path d="M -40 454.1 C -16.7 456.2, 53.3 464.5, 100 466.4 C 146.7 468.3, 191.7 468.7, 240 465.6 C 288.3 462.6, 340 456.9, 390 447.9 C 440 439, 490 426.6, 540 411.9 C 590 397.2, 640 379, 690 359.8 C 740 340.5, 790 318.3, 840 296.3 C 890 274.4, 941.7 249.9, 990 228.2 C 1038.3 206.5, 1088.3 183.9, 1130 166.2 C 1171.7 148.4, 1205 135.1, 1240 121.6 C 1275 108.1, 1323.3 91.4, 1340 85.4" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.31"/>
+      <path d="M -40 476.3 C -16.7 478.6, 53.3 488.1, 100 490.3 C 146.7 492.4, 191.7 492.6, 240 489.1 C 288.3 485.6, 340 479, 390 469.3 C 440 459.5, 490 446, 540 430.5 C 590 415, 640 395.9, 690 376.1 C 740 356.4, 790 333.8, 840 311.8 C 890 289.8, 941.7 265.5, 990 244.1 C 1038.3 222.6, 1088.3 200.6, 1130 183.1 C 1171.7 165.6, 1205 152.5, 1240 139.1 C 1275 125.7, 1323.3 108.8, 1340 102.8" fill="none" stroke="url(#vWaveWine)" stroke-width="1.3"/>
+      <path d="M -40 495.4 C -16.7 497.8, 53.3 507.8, 100 509.8 C 146.7 511.9, 191.7 511.6, 240 507.7 C 288.3 503.8, 340 496.5, 390 486.2 C 440 476, 490 462, 540 446.2 C 590 430.5, 640 411.4, 690 391.7 C 740 372, 790 349.9, 840 328.3 C 890 306.7, 941.7 283.1, 990 262.1 C 1038.3 241.1, 1088.3 219.5, 1130 202.2 C 1171.7 184.9, 1205 171.7, 1240 158.1 C 1275 144.6, 1323.3 127, 1340 120.8" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.38"/>
+      <path d="M -40 510.7 C -16.7 513, 53.3 522.9, 100 524.8 C 146.7 526.7, 191.7 526.1, 240 522 C 288.3 517.9, 340 510.4, 390 500.2 C 440 490, 490 476.2, 540 460.8 C 590 445.4, 640 426.8, 690 407.8 C 740 388.7, 790 367.4, 840 346.5 C 890 325.5, 941.7 302.7, 990 282.1 C 1038.3 261.4, 1088.3 240, 1130 222.6 C 1171.7 205.2, 1205 191.7, 1240 177.6 C 1275 163.6, 1323.3 144.8, 1340 138.3" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.41"/>
+      <path d="M -40 521.6 C -16.7 524, 53.3 533.8, 100 535.7 C 146.7 537.6, 191.7 537.1, 240 533.3 C 288.3 529.5, 340 522.4, 390 512.7 C 440 503.1, 490 490.1, 540 475.5 C 590 460.9, 640 443.4, 690 425.3 C 740 407.1, 790 386.8, 840 366.5 C 890 346.2, 941.7 323.9, 990 303.4 C 1038.3 282.9, 1088.3 261.2, 1130 243.4 C 1171.7 225.6, 1205 211.4, 1240 196.5 C 1275 181.7, 1323.3 161.4, 1340 154.3" fill="none" stroke="url(#vWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 528.8 C -16.7 531.3, 53.3 541.3, 100 543.7 C 146.7 546, 191.7 546, 240 543 C 288.3 539.9, 340 533.8, 390 525.2 C 440 516.6, 490 504.8, 540 491.3 C 590 477.9, 640 461.6, 690 444.4 C 740 427.1, 790 407.8, 840 387.9 C 890 368, 941.7 346, 990 325.2 C 1038.3 304.5, 1088.3 282.1, 1130 263.6 C 1171.7 245, 1205 229.8, 1240 214 C 1275 198.1, 1323.3 176.1, 1340 168.5" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.9" stroke-opacity="0.48"/>
+      <path d="M -40 533.1 C -16.7 535.9, 53.3 546.8, 100 550.1 C 146.7 553.3, 191.7 554.4, 240 552.5 C 288.3 550.6, 340 545.9, 390 538.7 C 440 531.4, 490 521, 540 508.8 C 590 496.5, 640 481.4, 690 464.9 C 740 448.4, 790 429.6, 840 409.8 C 890 390.1, 941.7 367.8, 990 346.5 C 1038.3 325.3, 1088.3 301.8, 1130 282.3 C 1171.7 262.9, 1205 246.6, 1240 229.8 C 1275 212.9, 1323.3 189.2, 1340 181.1" fill="none" stroke="url(#vWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 536 C -16.7 539.4, 53.3 551.9, 100 556.4 C 146.7 560.9, 191.7 563.4, 240 563 C 288.3 562.5, 340 559.6, 390 553.7 C 440 547.8, 490 538.8, 540 527.5 C 590 516.2, 640 502, 690 486 C 740 469.9, 790 451.2, 840 431.3 C 890 411.4, 941.7 388.5, 990 366.6 C 1038.3 344.6, 1088.3 320, 1130 299.6 C 1171.7 279.2, 1205 262, 1240 244.2 C 1275 226.4, 1323.3 201.3, 1340 192.7" fill="none" stroke="url(#vWaveGraphite)" stroke-width="0.72" stroke-opacity="0.54"/>
+      <circle cx="100" cy="490.3" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="100" cy="535.7" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="100" cy="550.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="240" cy="465.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="240" cy="522" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="240" cy="552.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="390" cy="469.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="390" cy="469.3" r="2.5" fill="#B81414"/>
+      <circle cx="390" cy="469.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="390" cy="512.7" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="390" cy="553.7" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="540" cy="389" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="540" cy="446.2" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="540" cy="491.3" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="690" cy="376.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="690" cy="407.8" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="690" cy="425.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="690" cy="425.3" r="2.5" fill="#B81414"/>
+      <circle cx="690" cy="425.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="690" cy="464.9" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="840" cy="296.3" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="840" cy="311.8" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="840" cy="311.8" r="2.5" fill="#B81414"/>
+      <circle cx="840" cy="311.8" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="840" cy="346.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="840" cy="387.9" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="840" cy="409.8" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="990" cy="213.8" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="990" cy="244.1" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="990" cy="262.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="990" cy="303.4" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="990" cy="303.4" r="2.5" fill="#B81414"/>
+      <circle cx="990" cy="303.4" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="990" cy="366.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="1130" cy="166.2" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1130" cy="183.1" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1130" cy="183.1" r="2.5" fill="#B81414"/>
+      <circle cx="1130" cy="183.1" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1130" cy="243.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1130" cy="282.3" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1130" cy="282.3" r="2.5" fill="#B81414"/>
+      <circle cx="1130" cy="282.3" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1130" cy="299.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1240" cy="139.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1240" cy="196.5" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1240" cy="229.8" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1240" cy="229.8" r="2.5" fill="#B81414"/>
+      <circle cx="1240" cy="229.8" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Top-Left Typography Lockup (aligned on x=76 grid spine) -->
+    <g id="poster-typography">
+      <text x="76" y="88" fill="#A0A0A0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="600" letter-spacing="4.6">OPEN-SOURCE · SELF-HOSTED · BYOK</text>
+      <text x="72" y="176" fill="#FFFFFF" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">LLM SENTINEL</text>
+      <text x="76" y="236" fill="#E8E8E8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="43" font-weight="500" letter-spacing="4.2">GATEWAY</text>
+      <rect x="78" y="268" width="66" height="4.5" rx="2.25" fill="url(#vAccentBar)"/>
+      <text x="78" y="314" fill="#BDBDBD" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="600" letter-spacing="2.2">YOUR KEYS. YOUR PROVIDERS. YOUR GATEWAY.</text>
+    </g>
+
+    <!-- Top-Right Brand Mark (shared neural-network identity) -->
+    <g id="poster-brand-mark" transform="translate(966 74) scale(1.18)" filter="url(#vLogoShadow)">
+    <!-- Sculptural geometric base & translucent dimensional facets -->
+    <polygon points="100,24 165.8,62 165.8,138 100,176 34.2,138 34.2,62" fill="url(#vLogoBase)"/>
+    <polygon points="34.2,62 100,24 65.4,80" fill="url(#vFacetLit)" fill-opacity="0.24"/>
+    <polygon points="100,24 165.8,62 134.6,80" fill="url(#vFacetMid)" fill-opacity="0.18"/>
+    <polygon points="165.8,62 165.8,138 134.6,80" fill="url(#vFacetDeep)" fill-opacity="0.22"/>
+    <polygon points="65.4,80 134.6,80 100,100" fill="url(#vFacetLit)" fill-opacity="0.17"/>
+    <polygon points="134.6,80 100,140 100,100" fill="url(#vFacetMid)" fill-opacity="0.13"/>
+    <polygon points="34.2,138 100,176 100,140" fill="url(#vFacetDark)" fill-opacity="0.34"/>
+    <polygon points="34.2,62 34.2,138 65.4,80" fill="url(#vFacetDark)" fill-opacity="0.26"/>
+    <!-- Recessed back-plane depth lattice -->
+    <g id="v-logo-back-plane">
+      <line x1="100" y1="53" x2="140.7" y2="123.5" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="59.3" y2="123.5" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="53" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="100" y2="24" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="165.8" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="34.2" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="165.8" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="165.8" y2="138" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="100" y2="176" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="176" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="34.2" y2="138" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="34.2" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <circle cx="100" cy="53" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+      <circle cx="140.7" cy="123.5" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+      <circle cx="59.3" cy="123.5" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+    </g>
+    <!-- Structural perimeter & secondary neural links -->
+    <g id="v-logo-structure">
+      <line x1="34.2" y1="62" x2="100" y2="24" stroke="#B81616" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.94"/>
+      <line x1="100" y1="24" x2="165.8" y2="62" stroke="#A60B0B" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.9"/>
+      <line x1="165.8" y1="62" x2="165.8" y2="138" stroke="#880000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.85"/>
+      <line x1="165.8" y1="138" x2="100" y2="176" stroke="#6B0000" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.8"/>
+      <line x1="100" y1="176" x2="34.2" y2="138" stroke="#780404" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.82"/>
+      <line x1="34.2" y1="138" x2="34.2" y2="62" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+      <line x1="65.4" y1="80" x2="100" y2="24" stroke="#9B0000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.84"/>
+      <line x1="65.4" y1="80" x2="34.2" y2="138" stroke="#820404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="134.6" y1="80" x2="100" y2="24" stroke="#9B0000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.84"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="138" stroke="#880000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.82"/>
+      <line x1="100" y1="140" x2="165.8" y2="138" stroke="#780404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="100" y1="140" x2="34.2" y2="138" stroke="#780404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="65.4" y1="80" x2="134.6" y2="80" stroke="#B51414" stroke-width="2.15" stroke-linecap="round" stroke-opacity="0.94"/>
+      <line x1="134.6" y1="80" x2="100" y2="140" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+      <line x1="100" y1="140" x2="65.4" y2="80" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+    <!-- Active wine-red routing pathways -->
+    <g id="v-logo-active-routes">
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="100" x2="100" y2="140" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="140" x2="100" y2="176" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="100" y2="140" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="140" x2="100" y2="176" stroke="url(#vWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+    </g>
+    <!-- Outer & relay geometric nodes -->
+    <g id="v-logo-nodes">
+      <circle cx="100" cy="24" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="100" cy="24" r="4.5" fill="url(#vNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="165.8" cy="62" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="165.8" cy="62" r="5.5" fill="url(#vNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="164.4" cy="60.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="165.8" cy="138" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="165.8" cy="138" r="4.5" fill="url(#vNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="100" cy="176" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="100" cy="176" r="5.5" fill="url(#vNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="98.6" cy="174.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="34.2" cy="138" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="34.2" cy="138" r="4.5" fill="url(#vNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="34.2" cy="62" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="34.2" cy="62" r="5.5" fill="url(#vNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="32.8" cy="60.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="134.6" cy="80" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="134.6" cy="80" r="6.1" fill="url(#vNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="133" cy="78.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+      <circle cx="100" cy="140" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="100" cy="140" r="6.1" fill="url(#vNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="98.4" cy="138.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+      <circle cx="65.4" cy="80" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="65.4" cy="80" r="6.1" fill="url(#vNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="63.8" cy="78.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+    </g>
+    <!-- Central Sentinel Nexus core -->
+    <g id="v-logo-core">
+      <circle cx="100" cy="100" r="21" fill="#9B0000" fill-opacity="0.15"/>
+      <circle cx="100" cy="100" r="16.2" fill="#121212" fill-opacity="0.94" stroke="#9B0000" stroke-width="1.4" stroke-opacity="0.80"/>
+      <circle cx="100" cy="100" r="10.8" fill="url(#vCoreSphere)" stroke="#D84A4A" stroke-opacity="0.48" stroke-width="0.9"/>
+      <circle cx="100" cy="100" r="3.0" fill="#F3E5E5" fill-opacity="0.92"/>
+      <circle cx="96.8" cy="96.4" r="1.4" fill="#FFFFFF" fill-opacity="0.52"/>
+    </g>
+    </g>
+
+    <!-- Center Frosted-Glass Request Flow Panel (preserved layout) -->
+    <g id="poster-request-flow" transform="translate(76 370)">
+      <!-- Outer Frosted-Glass Container (exact rx=16) -->
+      <rect x="0" y="0" width="1128" height="180" rx="16" fill="url(#vGlassPanelFill)" stroke="url(#vGlassPanelBorder)" stroke-width="1" filter="url(#vCardShadow)"/>
+      <!-- Subtle Glass Top-Left Reflection Sheen -->
+      <rect x="1" y="1" width="1126" height="178" rx="15" fill="url(#vGlassSheen)"/>
+      <path d="M 24 1.2 H 520" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" stroke-linecap="round"/>
+
+      <!-- Panel Header -->
+      <text x="32" y="34" fill="#8C8C8C" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="3">CONTROLLED REQUEST FLOW</text>
+      <circle cx="1096" cy="30" r="3.5" fill="#9B0000"/>
+      <circle cx="1096" cy="30" r="7" fill="#9B0000" fill-opacity="0.22"/>
+
+      <!-- Node 1: YOUR APP (rx=16) -->
+      <g filter="url(#vNodeShadow)">
+        <rect x="34" y="66" width="176" height="62" rx="16" fill="url(#vNodeGlassFill)" stroke="url(#vNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 54 66.7 H 190" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.9" stroke-linecap="round"/>
+        <text x="122" y="102.5" fill="#F4F4F4" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="1.2">YOUR APP</text>
+      </g>
+
+      <!-- Active Wine-Red Connector: YOUR APP -> SENTINEL GATEWAY -->
+      <g id="poster-conn-primary">
+        <circle cx="218" cy="97" r="3" fill="#9B0000"/>
+        <path d="M 221 97 H 322" stroke="#B51212" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M 314 89.5 L 324 97 L 314 104.5" fill="none" stroke="#CC2020" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Node 2: Central SENTINEL GATEWAY (elevated wine-red glass accent, rx=16) -->
+      <g filter="url(#vNodeShadow)">
+        <rect x="332" y="55" width="276" height="84" rx="16" fill="url(#vSentinelGlassFill)" stroke="url(#vSentinelGlassBorder)" stroke-width="1"/>
+        <path d="M 356 55.7 H 584" stroke="#E06060" stroke-opacity="0.28" stroke-width="0.95" stroke-linecap="round"/>
+        <text x="470" y="90" fill="#FFFFFF" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="700" letter-spacing="0.8">SENTINEL GATEWAY</text>
+        <text x="470" y="114" fill="#D5B2B2" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="600" letter-spacing="1.5">AUTH · POLICY · ROUTING · USAGE</text>
+      </g>
+
+      <!-- Precision Routing Tree: SENTINEL GATEWAY -> Providers -->
+      <g id="poster-conn-providers" fill="none" stroke="#6E6E6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Main trunk & clean channel route to Custom Provider -->
+        <path d="M 612 97 H 908"/>
+        <!-- Upper branch to Provider A -->
+        <path d="M 686 97 V 76 Q 686 68 694 68 H 738"/>
+        <!-- Lower branch to Provider B -->
+        <path d="M 686 97 V 118 Q 686 126 694 126 H 738"/>
+      </g>
+      <circle cx="686" cy="97" r="3.4" fill="#9B0000" stroke="#1C1C1C" stroke-width="1.2"/>
+      <circle cx="738" cy="68" r="2.4" fill="#828282"/>
+      <circle cx="738" cy="126" r="2.4" fill="#828282"/>
+      <circle cx="908" cy="97" r="2.4" fill="#828282"/>
+
+      <!-- Nodes 3-5: Provider Cards (preserved layout, all rx=16) -->
+      <g filter="url(#vNodeShadow)">
+        <rect x="744" y="48" width="146" height="40" rx="16" fill="url(#vNodeGlassFill)" stroke="url(#vNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 762 48.7 H 872" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="0.85" stroke-linecap="round"/>
+        <text x="817" y="72.5" fill="#E6E6E6" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.9">PROVIDER A</text>
+
+        <rect x="744" y="106" width="146" height="40" rx="16" fill="url(#vNodeGlassFill)" stroke="url(#vNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 762 106.7 H 872" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="0.85" stroke-linecap="round"/>
+        <text x="817" y="130.5" fill="#E6E6E6" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.9">PROVIDER B</text>
+
+        <rect x="914" y="77" width="180" height="40" rx="16" fill="url(#vNodeGlassFill)" stroke="url(#vNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 932 77.7 H 1076" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="0.85" stroke-linecap="round"/>
+        <text x="1004" y="101.5" fill="#E6E6E6" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.9">CUSTOM PROVIDER</text>
+      </g>
+    </g>
+
+    <!-- Architectural Footer Divider -->
+    <line x1="0" y1="594" x2="1280" y2="594" stroke="url(#vDividerGrad)" stroke-width="1"/>
+
+    <!-- Footer Bar: Restrained Play CTA & Stack Metadata -->
+    <g id="poster-play-cta" transform="translate(76 630)">
+      <circle cx="26" cy="26" r="25.5" fill="#1D1D1D" fill-opacity="0.72" stroke="#9B0000" stroke-opacity="0.52" stroke-width="1" filter="url(#vNodeShadow)"/>
+      <circle cx="26" cy="26" r="19.5" fill="url(#vPlayFill)" stroke="#D43A3A" stroke-opacity="0.40" stroke-width="0.9"/>
+      <path d="M 22.5 18.5 L 33.5 26 L 22.5 33.5 Z" fill="#FFFFFF"/>
+      <text x="68" y="32" fill="#F5F5F5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" letter-spacing="2.2">WATCH THE OVERVIEW</text>
+    </g>
+
+    <text x="1204" y="661" fill="#888888" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" letter-spacing="2" text-anchor="end">APACHE-2.0  ·  PYTHON  ·  FASTAPI</text>
   </g>
 
-  <!-- Center Play Badge & Headline -->
-  <g transform="translate(640, 265)" text-anchor="middle">
-    <circle cx="0" cy="0" r="54" fill="#0f172a" stroke="url(#vaccent)" stroke-width="4"/>
-    <polygon points="-14,-22 26,0 -14,22" fill="#10b981"/>
-    <text x="0" y="106" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
-          font-size="40" font-weight="800" fill="#f8fafc" letter-spacing="-0.6">
-      LLM Sentinel Gateway — Technical Demo
-    </text>
-    <text x="0" y="146" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
-          font-size="20" fill="#94a3b8">
-      Real terminal &amp; Swagger walkthrough · Zero fake dashboards · Zero fabricated metrics
-    </text>
-  </g>
-
-  <!-- 6 Scene Preview Cards -->
-  <g transform="translate(64, 476)" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">
-    <g transform="translate(0, 0)">
-      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">01 · BYOK</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Self-Hosted</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">SQLite + WAL</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">Single-worker</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">Non-root Docker</text>
-    </g>
-    <g transform="translate(194, 0)">
-      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">02 · ROUTING</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">6 Providers</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">Gemini · OpenRouter</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">Bedrock · OpenAI</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">Anthropic · Custom</text>
-    </g>
-    <g transform="translate(388, 0)">
-      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">03 · INGRESS</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">OpenAI API</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">/v1/chat/completions</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">Python &amp; Node SDKs</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">SSE streaming</text>
-    </g>
-    <g transform="translate(582, 0)">
-      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#34d399">04 · BUDGETS</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Atomic Caps</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">BEGIN IMMEDIATE</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">Integer micro-USD</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">402 pre-dispatch</text>
-    </g>
-    <g transform="translate(776, 0)">
-      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">05 · FALLBACK</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Deterministic</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">429 → secondary</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">401/402 → blocked</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">Cost-increase guard</text>
-    </g>
-    <g transform="translate(970, 0)">
-      <rect width="182" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">06 · SECURITY</text>
-      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Hardened</text>
-      <text x="16" y="88" font-size="13" fill="#94a3b8">AES-256-GCM vault</text>
-      <text x="16" y="108" font-size="13" fill="#94a3b8">SSRF + IP pinning</text>
-      <text x="16" y="128" font-size="13" fill="#94a3b8">Redacted logs/OTEL</text>
-    </g>
-  </g>
+  <!-- Crisp Subtle Outer Hairline Border -->
+  <rect x="0.5" y="0.5" width="1279" height="719" rx="15.5" fill="none" stroke="#393939" stroke-opacity="0.42" stroke-width="1"/>
 </svg>

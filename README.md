@@ -38,12 +38,26 @@
 ## Demo Video
 
 <div align="center">
-  <img src="docs/assets/demo-video-placeholder.svg" alt="LLM Sentinel Gateway 16:9 Launch Video Preview — In Preparation" width="88%" />
+  <img src="docs/assets/demo-video-placeholder.svg" alt="LLM Sentinel Gateway — 68-Second Product Introduction Video Preview" width="88%" />
+  <br />
+  <sub><strong>Product Introduction Video (68 s · 1920×1080 · 30 FPS · H.264/AAC · 15.6 MB)</strong> — Rendered locally to <code>video-project/output/llm-sentinel-gateway-launch.mp4</code></sub>
 </div>
 
-> **Launch video in preparation:** A 55-second, 16:9 technical walkthrough demonstrating real gateway startup, OpenAI SDK calls, atomic `micro-USD` budget admission under concurrency, deterministic `429` fallback vs. `401` isolation, and security controls is being finalized.
+<br />
+
+The 68-second architectural introduction covers:
+
+1. **Identity & Control Plane** — Self-hosted BYOK positioning and visual architecture.
+2. **Multi-Provider Complexity** — Fragmented credentials, divergent schemas, and uncoordinated limits across direct provider integrations.
+3. **Centralized Request Flow** — `Client → OpenAI-compatible API → Sentinel Gateway → Configured Provider` across built-in and SSRF-validated custom adapters.
+4. **Core Capabilities** — Unified OpenAI-compatible ingress, multi-provider configs, deterministic routing policies, transient-only provider fallback, per-key rate limits & atomic `micro-USD` budget reservations, usage/observability endpoints, and defense-in-depth security & audit logging.
+5. **Developer Control** — End-to-end `curl` call to `POST /v1/chat/completions`, gateway lifecycle transitions, response headers (`X-Request-ID`, `X-Sentinel-Provider`, `X-RateLimit-Remaining`), and fixed-precision `reconciled_cost_micro_usd` settlement.
+
+> **Playing or Hosting the Video on GitHub:** GitHub READMEs do not natively play relative MP4 files via standard HTML `<video>` tags, and no public hosting URL is configured for this repository yet. Because `video-project/output/` is gitignored to keep binary media out of Git history, the rendered MP4 is not included in a fresh clone.
+> - **Render & watch locally:** Run `cd video-project && npm run render` (requires Node.js, Python 3, and FFmpeg) to produce `video-project/output/llm-sentinel-gateway-launch.mp4`, or open the interactive local preview via `cd video-project && npm run dev`.
+> - **Host on GitHub (recommended before publishing):** Either drag-and-drop `llm-sentinel-gateway-launch.mp4` into a GitHub Issue/PR editor and paste the generated `https://github.com/user-attachments/assets/...` URL into this section for native inline playback, or attach the MP4 to a **GitHub Release** and wrap the poster image above in a link to that release asset URL.
 >
-> Want to run the exact live-process verification locally right now (zero paid provider spend)?
+> **Run the live-process terminal verification locally (zero paid provider spend):**
 > ```bash
 > uv run python scripts/verify_e2e_terminal.py
 > ```

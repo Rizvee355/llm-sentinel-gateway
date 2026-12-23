@@ -1,60 +1,605 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="LLM Sentinel Gateway — Self-Hosted BYOK Multi-Provider LLM Gateway">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">LLM Sentinel Gateway — Hero Banner</title>
+  <desc id="hero-desc">Dark developer-infrastructure identity for LLM Sentinel Gateway featuring a dimensional wine-red neural-network mark, flowing connected-node wave background, and frosted-glass request-flow diagram.</desc>
+
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1220"/>
-      <stop offset="55%" stop-color="#111c30"/>
-      <stop offset="100%" stop-color="#0d2229"/>
+    <!-- Canvas & Atmospheric Gradients -->
+    <linearGradient id="hBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D0D0D"/>
+      <stop offset="52%" stop-color="#101010"/>
+      <stop offset="100%" stop-color="#161616"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
+
+    <radialGradient id="hLogoAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#9B0000" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#101010" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="hCardAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#393939" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#101010" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Wave Stroke Gradients (quiet behind title, dimensional along focal regions) -->
+    <linearGradient id="hWaveGraphite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#484848" stop-opacity="0.62"/>
+      <stop offset="20%" stop-color="#393939" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#393939" stop-opacity="0.20"/>
+      <stop offset="72%" stop-color="#606060" stop-opacity="0.78"/>
+      <stop offset="93%" stop-color="#525252" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.16"/>
     </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.55"/>
-    </pattern>
+
+    <linearGradient id="hWaveWine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9B0000" stop-opacity="0.24"/>
+      <stop offset="25%" stop-color="#9B0000" stop-opacity="0.09"/>
+      <stop offset="52%" stop-color="#9B0000" stop-opacity="0.18"/>
+      <stop offset="76%" stop-color="#B51212" stop-opacity="0.68"/>
+      <stop offset="94%" stop-color="#9B0000" stop-opacity="0.50"/>
+      <stop offset="100%" stop-color="#9B0000" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <linearGradient id="hDividerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#393939" stop-opacity="0.10"/>
+      <stop offset="25%" stop-color="#393939" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#393939" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <linearGradient id="hAccentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C41616"/>
+      <stop offset="100%" stop-color="#8A0000"/>
+    </linearGradient>
+
+    <!-- Brand Mark Dimensional Gradients -->
+    <linearGradient id="hLogoBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1414" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="hFacetLit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B81414"/>
+      <stop offset="100%" stop-color="#6B0000"/>
+    </linearGradient>
+    <linearGradient id="hFacetMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#4A0000"/>
+    </linearGradient>
+    <linearGradient id="hFacetDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#780000"/>
+      <stop offset="100%" stop-color="#280808"/>
+    </linearGradient>
+    <linearGradient id="hFacetDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#393939"/>
+      <stop offset="100%" stop-color="#161616"/>
+    </linearGradient>
+    <linearGradient id="hWineStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C91D1D"/>
+      <stop offset="50%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#750000"/>
+    </linearGradient>
+    <radialGradient id="hNodeBright" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#DE3535"/>
+      <stop offset="50%" stop-color="#9B0000"/>
+      <stop offset="100%" stop-color="#580000"/>
+    </radialGradient>
+    <radialGradient id="hNodeWine" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#B81414"/>
+      <stop offset="58%" stop-color="#8A0000"/>
+      <stop offset="100%" stop-color="#4A0000"/>
+    </radialGradient>
+    <radialGradient id="hCoreSphere" cx="36%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#E04242"/>
+      <stop offset="46%" stop-color="#A60808"/>
+      <stop offset="100%" stop-color="#540000"/>
+    </radialGradient>
+
+    <!-- Matte Frosted-Glass Card Gradients -->
+    <linearGradient id="hGlassPanelFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#282828" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#1B1B1B" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#141414" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="hGlassPanelBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="28%" stop-color="#5A5A5A" stop-opacity="0.44"/>
+      <stop offset="72%" stop-color="#393939" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="hGlassSheen" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.055"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.012"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="hNodeGlassFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#292929" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#1D1D1D" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="hNodeGlassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="36%" stop-color="#4A4A4A" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#393939" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <linearGradient id="hSentinelGlassFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B1414" stop-opacity="0.82"/>
+      <stop offset="55%" stop-color="#251010" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#1B1010" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="hSentinelGlassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D43434" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#9B0000" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#5E0A0A" stop-opacity="0.52"/>
+    </linearGradient>
+
+    <!-- Restrained, Cross-Browser Safe Filters -->
+    <filter id="hCardShadow" x="-18%" y="-24%" width="136%" height="156%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.46"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="hNodeShadow" x="-18%" y="-26%" width="136%" height="162%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/>
+      <feOffset dy="2"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.30"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="hLogoShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10"/>
+      <feOffset dy="6"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="hGlassBackdropBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="6.5"/>
+    </filter>
+
+    <!-- Clip Paths -->
+    <clipPath id="hCanvasClip">
+      <rect width="1200" height="360" rx="16"/>
+    </clipPath>
+    <clipPath id="hPanelClip">
+      <rect x="814" y="72" width="336" height="216" rx="16"/>
+    </clipPath>
   </defs>
 
-  <rect width="1200" height="320" rx="16" fill="url(#bg)"/>
-  <rect width="1200" height="320" rx="16" fill="url(#grid)"/>
-  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accent)"/>
+  <!-- Main Canvas (clipped to 16px radius) -->
+  <g clip-path="url(#hCanvasClip)">
+    <!-- Base Obsidian Fill -->
+    <rect width="1200" height="360" fill="url(#hBg)"/>
 
-  <!-- Shield / Sentinel Emblem -->
-  <g transform="translate(88, 76)">
-    <rect x="0" y="0" width="144" height="168" rx="24" fill="#0f172a" stroke="#1e3a5f" stroke-width="2"/>
-    <path d="M72 24 L118 42 V86 C118 117 98 140 72 150 C46 140 26 117 26 86 V42 Z"
-          fill="#0b1f2a" stroke="url(#accent)" stroke-width="3.5"/>
-    <path d="M52 84 L66 98 L94 66" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="72" cy="46" r="4.5" fill="#38bdf8"/>
-  </g>
+    <!-- Controlled Atmospheric Depth Blooms -->
+    <ellipse cx="154" cy="180" rx="150" ry="135" fill="url(#hLogoAura)"/>
+    <ellipse cx="995" cy="185" rx="220" ry="155" fill="url(#hCardAura)"/>
 
-  <!-- Title & Tagline -->
-  <g transform="translate(268, 92)">
-    <text x="0" y="34" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-          font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.8">
-      LLM Sentinel Gateway
-    </text>
-    <text x="0" y="74" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-          font-size="20" font-weight="400" fill="#94a3b8">
-      Self-hosted, BYOK multi-provider LLM gateway built for predictable spending,
-    </text>
-    <text x="0" y="102" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-          font-size="20" font-weight="400" fill="#94a3b8">
-      deterministic routing, and atomic gateway-side budget admission controls.
-    </text>
+    <!-- Background Flowing Neural Waves -->
+    <g id="hero-bg-waves">
+      <!-- Distant upper-right counter-wave -->
+      <g opacity="0.72">
+      <line x1="840" y1="55.6" x2="840" y2="66" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.13"/>
+      <line x1="840" y1="55.6" x2="1000" y2="51.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.11"/>
+      <line x1="840" y1="66" x2="840" y2="75.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.13"/>
+      <line x1="840" y1="75.2" x2="840" y2="84.2" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.18"/>
+      <line x1="840" y1="75.2" x2="1000" y2="76.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.11"/>
+      <line x1="840" y1="84.2" x2="840" y2="94.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.13"/>
+      <line x1="1000" y1="40.6" x2="1000" y2="51.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1000" y1="51.3" x2="1000" y2="62.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1000" y1="51.3" x2="1140" y2="40.7" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.14"/>
+      <line x1="1000" y1="62.8" x2="1000" y2="76.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1000" y1="76.1" x2="1000" y2="91.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1000" y1="76.1" x2="1140" y2="78.7" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.14"/>
+      <line x1="1140" y1="10.7" x2="1140" y2="24.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1140" y1="10.7" x2="1250" y2="3.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="1140" y1="24.6" x2="1140" y2="40.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="1140" y1="40.7" x2="1140" y2="58.9" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.22"/>
+      <line x1="1140" y1="40.7" x2="1250" y2="44.9" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="1140" y1="58.9" x2="1140" y2="78.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <path d="M 520 3 C 546.7 9.2, 626.7 31.6, 680 40.4 C 733.3 49.1, 786.7 55.5, 840 55.6 C 893.3 55.6, 950 48.1, 1000 40.6 C 1050 33.1, 1098.3 19.8, 1140 10.7 C 1181.7 1.6, 1231.7 -9.8, 1250 -13.9" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.22"/>
+      <path d="M 520 16.4 C 546.7 22.5, 626.7 44.6, 680 52.9 C 733.3 61.1, 786.7 66.3, 840 66 C 893.3 65.8, 950 58.2, 1000 51.3 C 1050 44.4, 1098.3 32.6, 1140 24.6 C 1181.7 16.7, 1231.7 7.3, 1250 3.8" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.27"/>
+      <path d="M 520 28.7 C 546.7 34.4, 626.7 55.4, 680 63.1 C 733.3 70.9, 786.7 75.3, 840 75.2 C 893.3 75.2, 950 68.6, 1000 62.8 C 1050 57.1, 1098.3 47.2, 1140 40.7 C 1181.7 34.2, 1231.7 26.5, 1250 23.7" fill="none" stroke="url(#hWaveWine)" stroke-width="1.3"/>
+      <path d="M 520 39 C 546.7 44.4, 626.7 64, 680 71.5 C 733.3 79, 786.7 83.5, 840 84.2 C 893.3 85, 950 80.3, 1000 76.1 C 1050 71.8, 1098.3 64.1, 1140 58.9 C 1181.7 53.7, 1231.7 47.2, 1250 44.9" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.35"/>
+      <path d="M 520 47.1 C 546.7 52.4, 626.7 70.9, 680 78.8 C 733.3 86.7, 786.7 92.2, 840 94.3 C 893.3 96.4, 950 94.1, 1000 91.5 C 1050 88.9, 1098.3 82.8, 1140 78.7 C 1181.7 74.5, 1231.7 68.5, 1250 66.4" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.40"/>
+      <circle cx="840" cy="66" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="1000" cy="62.8" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1000" cy="91.5" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="40.7" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1140" cy="40.7" r="2.5" fill="#B81414"/>
+      <circle cx="1140" cy="40.7" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1140" cy="10.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      </g>
+      <!-- Primary perspective neural ribbon mesh -->
+      <g>
+      <line x1="90" y1="286" x2="90" y2="301.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="301.6" x2="90" y2="314.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="301.6" x2="220" y2="317.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="90" y1="314.4" x2="90" y2="323.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="323.6" x2="90" y2="329.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="323.6" x2="220" y2="327.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="90" y1="329.3" x2="90" y2="332.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="332.2" x2="90" y2="333.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="332.2" x2="220" y2="332.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="90" y1="333.7" x2="90" y2="335" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="335" x2="90" y2="337.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.16"/>
+      <line x1="90" y1="335" x2="220" y2="341.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="220" y1="293" x2="220" y2="306.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="220" y1="293" x2="360" y2="300.9" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.09"/>
+      <line x1="220" y1="306.9" x2="220" y2="317.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="220" y1="317.1" x2="220" y2="323.8" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="220" y1="317.1" x2="360" y2="313.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.09"/>
+      <line x1="220" y1="323.8" x2="220" y2="327.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="220" y1="327.6" x2="220" y2="330" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="220" y1="327.6" x2="360" y2="320.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.09"/>
+      <line x1="220" y1="330" x2="220" y2="332.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="220" y1="332.3" x2="220" y2="335.7" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.14"/>
+      <line x1="220" y1="332.3" x2="360" y2="331.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.09"/>
+      <line x1="220" y1="335.7" x2="220" y2="341.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.10"/>
+      <line x1="640" y1="244.9" x2="640" y2="252.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="252.1" x2="640" y2="257.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="252.1" x2="770" y2="223.7" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="640" y1="257.9" x2="640" y2="264" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="264" x2="640" y2="271.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="264" x2="770" y2="242.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="640" y1="271.4" x2="640" y2="280.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="280.6" x2="640" y2="291.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="280.6" x2="770" y2="267.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="640" y1="291.6" x2="640" y2="303.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="303.7" x2="640" y2="315.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.15"/>
+      <line x1="640" y1="303.7" x2="770" y2="292.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.13"/>
+      <line x1="770" y1="209.4" x2="770" y2="216.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="770" y1="209.4" x2="900" y2="176.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.19"/>
+      <line x1="770" y1="216.5" x2="770" y2="223.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="770" y1="223.7" x2="770" y2="232.1" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.32"/>
+      <line x1="770" y1="223.7" x2="900" y2="197.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.19"/>
+      <line x1="770" y1="232.1" x2="770" y2="242.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="770" y1="242.4" x2="770" y2="254.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="770" y1="242.4" x2="900" y2="224.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.19"/>
+      <line x1="770" y1="254.4" x2="770" y2="267.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="770" y1="267.5" x2="770" y2="280.4" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.32"/>
+      <line x1="770" y1="267.5" x2="900" y2="250.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.19"/>
+      <line x1="770" y1="280.4" x2="770" y2="292.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.23"/>
+      <line x1="900" y1="168.3" x2="900" y2="176.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="176.6" x2="900" y2="186" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="176.6" x2="1030" y2="146.9" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="900" y1="186" x2="900" y2="197.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="197.2" x2="900" y2="210.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="197.2" x2="1030" y2="175.3" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="900" y1="210.2" x2="900" y2="224.1" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="224.1" x2="900" y2="237.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="224.1" x2="1030" y2="203.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="900" y1="237.9" x2="900" y2="250.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="250.6" x2="900" y2="261.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="900" y1="250.6" x2="1030" y2="224.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1030" y1="124.5" x2="1030" y2="134.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1030" y1="124.5" x2="1140" y2="99.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1030" y1="134.8" x2="1030" y2="146.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1030" y1="146.9" x2="1030" y2="160.6" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.36"/>
+      <line x1="1030" y1="146.9" x2="1140" y2="128.5" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1030" y1="160.6" x2="1030" y2="175.3" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1030" y1="175.3" x2="1030" y2="189.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1030" y1="175.3" x2="1140" y2="158.2" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1030" y1="189.9" x2="1030" y2="203.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1030" y1="203.4" x2="1030" y2="215" stroke="#9B0000" stroke-width="0.75" stroke-opacity="0.36"/>
+      <line x1="1030" y1="203.4" x2="1140" y2="181.7" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.22"/>
+      <line x1="1030" y1="215" x2="1030" y2="224.6" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.26"/>
+      <line x1="1140" y1="87.1" x2="1140" y2="99.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="99.4" x2="1140" y2="113.4" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="99.4" x2="1250" y2="79.6" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1140" y1="113.4" x2="1140" y2="128.5" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="128.5" x2="1140" y2="143.8" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="128.5" x2="1250" y2="110.4" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1140" y1="143.8" x2="1140" y2="158.2" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="158.2" x2="1140" y2="170.9" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="158.2" x2="1250" y2="136.1" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <line x1="1140" y1="170.9" x2="1140" y2="181.7" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="181.7" x2="1140" y2="191" stroke="#4E4E4E" stroke-width="0.75" stroke-opacity="0.24"/>
+      <line x1="1140" y1="181.7" x2="1250" y2="156.8" stroke="#3F3F3F" stroke-width="0.65" stroke-opacity="0.20"/>
+      <path d="M -40 271.8 C -18.3 274.2, 46.7 282.5, 90 286 C 133.3 289.5, 175 292.4, 220 293 C 265 293.6, 313.3 292.9, 360 289.6 C 406.7 286.4, 453.3 280.9, 500 273.4 C 546.7 266, 595 255.5, 640 244.9 C 685 234.2, 726.7 222.2, 770 209.4 C 813.3 196.7, 856.7 182.5, 900 168.3 C 943.3 154.2, 990 138.1, 1030 124.5 C 1070 111, 1103.3 99.5, 1140 87.1 C 1176.7 74.7, 1231.7 56.2, 1250 50" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.30"/>
+      <path d="M -40 287.9 C -18.3 290.2, 46.7 298.5, 90 301.6 C 133.3 304.8, 175 307, 220 306.9 C 265 306.8, 313.3 305, 360 300.9 C 406.7 296.8, 453.3 290.3, 500 282.2 C 546.7 274, 595 263, 640 252.1 C 685 241.1, 726.7 229.1, 770 216.5 C 813.3 203.9, 856.7 190.2, 900 176.6 C 943.3 162.9, 990 147.7, 1030 134.8 C 1070 122, 1103.3 111.2, 1140 99.4 C 1176.7 87.6, 1231.7 70, 1250 64.2" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.33"/>
+      <path d="M -40 302.6 C -18.3 304.6, 46.7 312, 90 314.4 C 133.3 316.8, 175 318.1, 220 317.1 C 265 316.2, 313.3 313.4, 360 308.5 C 406.7 303.7, 453.3 296.6, 500 288.2 C 546.7 279.7, 595 268.7, 640 257.9 C 685 247.2, 726.7 235.7, 770 223.7 C 813.3 211.7, 856.7 198.8, 900 186 C 943.3 173.2, 990 159, 1030 146.9 C 1070 134.8, 1103.3 124.6, 1140 113.4 C 1176.7 102.2, 1231.7 85.2, 1250 79.6" fill="none" stroke="url(#hWaveWine)" stroke-width="1.3"/>
+      <path d="M -40 314.6 C -18.3 316.1, 46.7 322, 90 323.6 C 133.3 325.1, 175 325.5, 220 323.8 C 265 322.1, 313.3 318.6, 360 313.4 C 406.7 308.2, 453.3 301, 500 292.8 C 546.7 284.6, 595 274.1, 640 264 C 685 253.9, 726.7 243.3, 770 232.1 C 813.3 221, 856.7 209.2, 900 197.2 C 943.3 185.3, 990 172, 1030 160.6 C 1070 149.1, 1103.3 139.4, 1140 128.5 C 1176.7 117.7, 1231.7 100.9, 1250 95.3" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.40"/>
+      <path d="M -40 323.2 C -18.3 324.2, 46.7 328.5, 90 329.3 C 133.3 330, 175 329.7, 220 327.6 C 265 325.6, 313.3 321.8, 360 316.8 C 406.7 311.8, 453.3 305.1, 500 297.5 C 546.7 290, 595 280.5, 640 271.4 C 685 262.2, 726.7 252.6, 770 242.4 C 813.3 232.2, 856.7 221.3, 900 210.2 C 943.3 199, 990 186.3, 1030 175.3 C 1070 164.2, 1103.3 154.6, 1140 143.8 C 1176.7 133, 1231.7 116, 1250 110.4" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.43"/>
+      <path d="M -40 328.3 C -18.3 328.9, 46.7 331.9, 90 332.2 C 133.3 332.5, 175 332, 220 330 C 265 328, 313.3 324.7, 360 320.3 C 406.7 315.9, 453.3 310.2, 500 303.5 C 546.7 296.9, 595 288.8, 640 280.6 C 685 272.4, 726.7 263.8, 770 254.4 C 813.3 245, 856.7 234.8, 900 224.1 C 943.3 213.3, 990 200.9, 1030 189.9 C 1070 178.9, 1103.3 169.1, 1140 158.2 C 1176.7 147.2, 1231.7 129.8, 1250 124.1" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.46"/>
+      <path d="M -40 330.7 C -18.3 331.2, 46.7 333.4, 90 333.7 C 133.3 333.9, 175 333.7, 220 332.3 C 265 330.8, 313.3 328.4, 360 325 C 406.7 321.5, 453.3 317, 500 311.5 C 546.7 305.9, 595 299, 640 291.6 C 685 284.3, 726.7 276.4, 770 267.5 C 813.3 258.5, 856.7 248.6, 900 237.9 C 943.3 227.2, 990 214.6, 1030 203.4 C 1070 192.2, 1103.3 182.1, 1140 170.9 C 1176.7 159.7, 1231.7 141.9, 1250 136.1" fill="none" stroke="url(#hWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 331.5 C -18.3 332.1, 46.7 334.3, 90 335 C 133.3 335.7, 175 336.3, 220 335.7 C 265 335.1, 313.3 334, 360 331.6 C 406.7 329.2, 453.3 325.9, 500 321.3 C 546.7 316.7, 595 310.5, 640 303.7 C 685 296.9, 726.7 289.3, 770 280.4 C 813.3 271.6, 856.7 261.5, 900 250.6 C 943.3 239.7, 990 226.5, 1030 215 C 1070 203.5, 1103.3 193.1, 1140 181.7 C 1176.7 170.3, 1231.7 152.5, 1250 146.6" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.53"/>
+      <path d="M -40 332.3 C -18.3 333.1, 46.7 336.1, 90 337.6 C 133.3 339.1, 175 340.7, 220 341.1 C 265 341.6, 313.3 341.7, 360 340.3 C 406.7 338.8, 453.3 336.4, 500 332.4 C 546.7 328.3, 595 322.5, 640 315.9 C 685 309.2, 726.7 301.3, 770 292.2 C 813.3 283.1, 856.7 272.5, 900 261.3 C 943.3 250, 990 236.3, 1030 224.6 C 1070 212.9, 1103.3 202.3, 1140 191 C 1176.7 179.7, 1231.7 162.5, 1250 156.8" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.56"/>
+      <circle cx="90" cy="301.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="90" cy="314.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="90" cy="333.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="220" cy="317.1" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="220" cy="332.3" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="500" cy="288.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="500" cy="311.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="640" cy="252.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="640" cy="257.9" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="640" cy="257.9" r="2.5" fill="#B81414"/>
+      <circle cx="640" cy="257.9" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="640" cy="280.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="640" cy="291.6" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="770" cy="209.4" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="770" cy="223.7" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="770" cy="242.4" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="770" cy="267.5" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="770" cy="267.5" r="2.5" fill="#B81414"/>
+      <circle cx="770" cy="267.5" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="770" cy="292.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="900" cy="176.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="900" cy="186" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="900" cy="186" r="2.5" fill="#B81414"/>
+      <circle cx="900" cy="186" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="900" cy="210.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="900" cy="250.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1030" cy="124.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="1030" cy="146.9" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1030" cy="160.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1030" cy="203.4" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1030" cy="203.4" r="2.5" fill="#B81414"/>
+      <circle cx="1030" cy="203.4" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1030" cy="224.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="99.4" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="113.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1140" cy="170.9" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1140" cy="170.9" r="2.5" fill="#B81414"/>
+      <circle cx="1140" cy="170.9" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1140" cy="181.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      </g>
+    </g>
 
-    <!-- Feature Pills -->
-    <g transform="translate(0, 128)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">
-      <rect x="0" y="0" width="184" height="32" rx="8" fill="#0f2922" stroke="#10b981" stroke-opacity="0.5"/>
-      <text x="92" y="21" text-anchor="middle" fill="#34d399">OpenAI-Compatible API</text>
+    <!-- Subtle Architectural Footer Horizon -->
+    <line x1="0" y1="312" x2="1200" y2="312" stroke="url(#hDividerGrad)" stroke-width="1"/>
 
-      <rect x="198" y="0" width="186" height="32" rx="8" fill="#0e2436" stroke="#38bdf8" stroke-opacity="0.5"/>
-      <text x="291" y="21" text-anchor="middle" fill="#7dd3fc">Integer micro-USD Math</text>
+    <!-- Simulated Frosted-Glass Backdrop Diffusion behind Request Flow Panel -->
+    <g clip-path="url(#hPanelClip)">
+      <g filter="url(#hGlassBackdropBlur)" opacity="0.95">
+        <rect x="804" y="62" width="356" height="236" fill="#181818"/>
+        <ellipse cx="1016" cy="152" rx="126" ry="68" fill="#9B0000" fill-opacity="0.24"/>
+        <g opacity="1.0">
+      <path d="M 520 3 C 546.7 9.2, 626.7 31.6, 680 40.4 C 733.3 49.1, 786.7 55.5, 840 55.6 C 893.3 55.6, 950 48.1, 1000 40.6 C 1050 33.1, 1098.3 19.8, 1140 10.7 C 1181.7 1.6, 1231.7 -9.8, 1250 -13.9" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.22"/>
+      <path d="M 520 16.4 C 546.7 22.5, 626.7 44.6, 680 52.9 C 733.3 61.1, 786.7 66.3, 840 66 C 893.3 65.8, 950 58.2, 1000 51.3 C 1050 44.4, 1098.3 32.6, 1140 24.6 C 1181.7 16.7, 1231.7 7.3, 1250 3.8" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.27"/>
+      <path d="M 520 28.7 C 546.7 34.4, 626.7 55.4, 680 63.1 C 733.3 70.9, 786.7 75.3, 840 75.2 C 893.3 75.2, 950 68.6, 1000 62.8 C 1050 57.1, 1098.3 47.2, 1140 40.7 C 1181.7 34.2, 1231.7 26.5, 1250 23.7" fill="none" stroke="url(#hWaveWine)" stroke-width="1.3"/>
+      <path d="M 520 39 C 546.7 44.4, 626.7 64, 680 71.5 C 733.3 79, 786.7 83.5, 840 84.2 C 893.3 85, 950 80.3, 1000 76.1 C 1050 71.8, 1098.3 64.1, 1140 58.9 C 1181.7 53.7, 1231.7 47.2, 1250 44.9" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.35"/>
+      <path d="M 520 47.1 C 546.7 52.4, 626.7 70.9, 680 78.8 C 733.3 86.7, 786.7 92.2, 840 94.3 C 893.3 96.4, 950 94.1, 1000 91.5 C 1050 88.9, 1098.3 82.8, 1140 78.7 C 1181.7 74.5, 1231.7 68.5, 1250 66.4" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.40"/>
+      <path d="M -40 271.8 C -18.3 274.2, 46.7 282.5, 90 286 C 133.3 289.5, 175 292.4, 220 293 C 265 293.6, 313.3 292.9, 360 289.6 C 406.7 286.4, 453.3 280.9, 500 273.4 C 546.7 266, 595 255.5, 640 244.9 C 685 234.2, 726.7 222.2, 770 209.4 C 813.3 196.7, 856.7 182.5, 900 168.3 C 943.3 154.2, 990 138.1, 1030 124.5 C 1070 111, 1103.3 99.5, 1140 87.1 C 1176.7 74.7, 1231.7 56.2, 1250 50" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.30"/>
+      <path d="M -40 287.9 C -18.3 290.2, 46.7 298.5, 90 301.6 C 133.3 304.8, 175 307, 220 306.9 C 265 306.8, 313.3 305, 360 300.9 C 406.7 296.8, 453.3 290.3, 500 282.2 C 546.7 274, 595 263, 640 252.1 C 685 241.1, 726.7 229.1, 770 216.5 C 813.3 203.9, 856.7 190.2, 900 176.6 C 943.3 162.9, 990 147.7, 1030 134.8 C 1070 122, 1103.3 111.2, 1140 99.4 C 1176.7 87.6, 1231.7 70, 1250 64.2" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.33"/>
+      <path d="M -40 302.6 C -18.3 304.6, 46.7 312, 90 314.4 C 133.3 316.8, 175 318.1, 220 317.1 C 265 316.2, 313.3 313.4, 360 308.5 C 406.7 303.7, 453.3 296.6, 500 288.2 C 546.7 279.7, 595 268.7, 640 257.9 C 685 247.2, 726.7 235.7, 770 223.7 C 813.3 211.7, 856.7 198.8, 900 186 C 943.3 173.2, 990 159, 1030 146.9 C 1070 134.8, 1103.3 124.6, 1140 113.4 C 1176.7 102.2, 1231.7 85.2, 1250 79.6" fill="none" stroke="url(#hWaveWine)" stroke-width="1.3"/>
+      <path d="M -40 314.6 C -18.3 316.1, 46.7 322, 90 323.6 C 133.3 325.1, 175 325.5, 220 323.8 C 265 322.1, 313.3 318.6, 360 313.4 C 406.7 308.2, 453.3 301, 500 292.8 C 546.7 284.6, 595 274.1, 640 264 C 685 253.9, 726.7 243.3, 770 232.1 C 813.3 221, 856.7 209.2, 900 197.2 C 943.3 185.3, 990 172, 1030 160.6 C 1070 149.1, 1103.3 139.4, 1140 128.5 C 1176.7 117.7, 1231.7 100.9, 1250 95.3" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.9" stroke-opacity="0.40"/>
+      <path d="M -40 323.2 C -18.3 324.2, 46.7 328.5, 90 329.3 C 133.3 330, 175 329.7, 220 327.6 C 265 325.6, 313.3 321.8, 360 316.8 C 406.7 311.8, 453.3 305.1, 500 297.5 C 546.7 290, 595 280.5, 640 271.4 C 685 262.2, 726.7 252.6, 770 242.4 C 813.3 232.2, 856.7 221.3, 900 210.2 C 943.3 199, 990 186.3, 1030 175.3 C 1070 164.2, 1103.3 154.6, 1140 143.8 C 1176.7 133, 1231.7 116, 1250 110.4" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.43"/>
+      <path d="M -40 328.3 C -18.3 328.9, 46.7 331.9, 90 332.2 C 133.3 332.5, 175 332, 220 330 C 265 328, 313.3 324.7, 360 320.3 C 406.7 315.9, 453.3 310.2, 500 303.5 C 546.7 296.9, 595 288.8, 640 280.6 C 685 272.4, 726.7 263.8, 770 254.4 C 813.3 245, 856.7 234.8, 900 224.1 C 943.3 213.3, 990 200.9, 1030 189.9 C 1070 178.9, 1103.3 169.1, 1140 158.2 C 1176.7 147.2, 1231.7 129.8, 1250 124.1" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.46"/>
+      <path d="M -40 330.7 C -18.3 331.2, 46.7 333.4, 90 333.7 C 133.3 333.9, 175 333.7, 220 332.3 C 265 330.8, 313.3 328.4, 360 325 C 406.7 321.5, 453.3 317, 500 311.5 C 546.7 305.9, 595 299, 640 291.6 C 685 284.3, 726.7 276.4, 770 267.5 C 813.3 258.5, 856.7 248.6, 900 237.9 C 943.3 227.2, 990 214.6, 1030 203.4 C 1070 192.2, 1103.3 182.1, 1140 170.9 C 1176.7 159.7, 1231.7 141.9, 1250 136.1" fill="none" stroke="url(#hWaveWine)" stroke-width="1.05"/>
+      <path d="M -40 331.5 C -18.3 332.1, 46.7 334.3, 90 335 C 133.3 335.7, 175 336.3, 220 335.7 C 265 335.1, 313.3 334, 360 331.6 C 406.7 329.2, 453.3 325.9, 500 321.3 C 546.7 316.7, 595 310.5, 640 303.7 C 685 296.9, 726.7 289.3, 770 280.4 C 813.3 271.6, 856.7 261.5, 900 250.6 C 943.3 239.7, 990 226.5, 1030 215 C 1070 203.5, 1103.3 193.1, 1140 181.7 C 1176.7 170.3, 1231.7 152.5, 1250 146.6" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.53"/>
+      <path d="M -40 332.3 C -18.3 333.1, 46.7 336.1, 90 337.6 C 133.3 339.1, 175 340.7, 220 341.1 C 265 341.6, 313.3 341.7, 360 340.3 C 406.7 338.8, 453.3 336.4, 500 332.4 C 546.7 328.3, 595 322.5, 640 315.9 C 685 309.2, 726.7 301.3, 770 292.2 C 813.3 283.1, 856.7 272.5, 900 261.3 C 943.3 250, 990 236.3, 1030 224.6 C 1070 212.9, 1103.3 202.3, 1140 191 C 1176.7 179.7, 1231.7 162.5, 1250 156.8" fill="none" stroke="url(#hWaveGraphite)" stroke-width="0.72" stroke-opacity="0.56"/>
+      <circle cx="90" cy="301.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="90" cy="314.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="90" cy="333.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="220" cy="317.1" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="220" cy="332.3" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="500" cy="288.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="500" cy="311.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="640" cy="252.1" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="640" cy="257.9" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="640" cy="257.9" r="2.5" fill="#B81414"/>
+      <circle cx="640" cy="257.9" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="640" cy="280.6" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="640" cy="291.6" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="770" cy="209.4" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="770" cy="223.7" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="770" cy="242.4" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="770" cy="267.5" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="770" cy="267.5" r="2.5" fill="#B81414"/>
+      <circle cx="770" cy="267.5" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="770" cy="292.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="900" cy="176.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="900" cy="186" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="900" cy="186" r="2.5" fill="#B81414"/>
+      <circle cx="900" cy="186" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="900" cy="210.2" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="900" cy="250.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1030" cy="124.5" r="1.35" fill="#767676" fill-opacity="0.42"/>
+      <circle cx="1030" cy="146.9" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1030" cy="160.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1030" cy="203.4" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1030" cy="203.4" r="2.5" fill="#B81414"/>
+      <circle cx="1030" cy="203.4" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1030" cy="224.6" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="99.4" r="1.9" fill="#767676" fill-opacity="0.65"/>
+      <circle cx="1140" cy="113.4" r="2.0" fill="#9B0000" fill-opacity="0.90"/>
+      <circle cx="1140" cy="170.9" r="6.8" fill="#9B0000" fill-opacity="0.20"/>
+      <circle cx="1140" cy="170.9" r="2.5" fill="#B81414"/>
+      <circle cx="1140" cy="170.9" r="0.9" fill="#F0C8C8" fill-opacity="0.88"/>
+      <circle cx="1140" cy="181.7" r="1.35" fill="#767676" fill-opacity="0.42"/>
+        </g>
+      </g>
+    </g>
 
-      <rect x="398" y="0" width="204" height="32" rx="8" fill="#172033" stroke="#64748b" stroke-opacity="0.6"/>
-      <text x="500" y="21" text-anchor="middle" fill="#cbd5e1">Deterministic Fallback</text>
+    <!-- Brand Mark: Dimensional Wine-Red Neural Network -->
+    <g id="hero-brand-mark" transform="translate(68 92) scale(0.88)" filter="url(#hLogoShadow)">
+    <!-- Sculptural geometric base & translucent dimensional facets -->
+    <polygon points="100,24 165.8,62 165.8,138 100,176 34.2,138 34.2,62" fill="url(#hLogoBase)"/>
+    <polygon points="34.2,62 100,24 65.4,80" fill="url(#hFacetLit)" fill-opacity="0.24"/>
+    <polygon points="100,24 165.8,62 134.6,80" fill="url(#hFacetMid)" fill-opacity="0.18"/>
+    <polygon points="165.8,62 165.8,138 134.6,80" fill="url(#hFacetDeep)" fill-opacity="0.22"/>
+    <polygon points="65.4,80 134.6,80 100,100" fill="url(#hFacetLit)" fill-opacity="0.17"/>
+    <polygon points="134.6,80 100,140 100,100" fill="url(#hFacetMid)" fill-opacity="0.13"/>
+    <polygon points="34.2,138 100,176 100,140" fill="url(#hFacetDark)" fill-opacity="0.34"/>
+    <polygon points="34.2,62 34.2,138 65.4,80" fill="url(#hFacetDark)" fill-opacity="0.26"/>
+    <!-- Recessed back-plane depth lattice -->
+    <g id="h-logo-back-plane">
+      <line x1="100" y1="53" x2="140.7" y2="123.5" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="59.3" y2="123.5" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="53" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="100" y2="24" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="165.8" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="34.2" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="165.8" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="165.8" y2="138" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="100" y2="176" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="176" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="34.2" y2="138" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="34.2" y2="62" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="100" y1="53" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="140.7" y1="123.5" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <line x1="59.3" y1="123.5" x2="100" y2="100" stroke="#4E1414" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.52"/>
+      <circle cx="100" cy="53" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+      <circle cx="140.7" cy="123.5" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+      <circle cx="59.3" cy="123.5" r="3.0" fill="#5A0B0B" stroke="#161616" stroke-width="1.2"/>
+    </g>
+    <!-- Structural perimeter & secondary neural links -->
+    <g id="h-logo-structure">
+      <line x1="34.2" y1="62" x2="100" y2="24" stroke="#B81616" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.94"/>
+      <line x1="100" y1="24" x2="165.8" y2="62" stroke="#A60B0B" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.9"/>
+      <line x1="165.8" y1="62" x2="165.8" y2="138" stroke="#880000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.85"/>
+      <line x1="165.8" y1="138" x2="100" y2="176" stroke="#6B0000" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.8"/>
+      <line x1="100" y1="176" x2="34.2" y2="138" stroke="#780404" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.82"/>
+      <line x1="34.2" y1="138" x2="34.2" y2="62" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+      <line x1="65.4" y1="80" x2="100" y2="24" stroke="#9B0000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.84"/>
+      <line x1="65.4" y1="80" x2="34.2" y2="138" stroke="#820404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="134.6" y1="80" x2="100" y2="24" stroke="#9B0000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.84"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="138" stroke="#880000" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.82"/>
+      <line x1="100" y1="140" x2="165.8" y2="138" stroke="#780404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="100" y1="140" x2="34.2" y2="138" stroke="#780404" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.78"/>
+      <line x1="65.4" y1="80" x2="134.6" y2="80" stroke="#B51414" stroke-width="2.15" stroke-linecap="round" stroke-opacity="0.94"/>
+      <line x1="134.6" y1="80" x2="100" y2="140" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+      <line x1="100" y1="140" x2="65.4" y2="80" stroke="#9B0000" stroke-width="2.0" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+    <!-- Active wine-red routing pathways -->
+    <g id="h-logo-active-routes">
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="100" x2="100" y2="140" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="100" y1="140" x2="100" y2="176" stroke="#9B0000" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.24"/>
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="100" y2="140" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="100" y1="140" x2="100" y2="176" stroke="url(#hWineStroke)" stroke-width="3.1" stroke-linecap="round"/>
+      <line x1="34.2" y1="62" x2="65.4" y2="80" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="65.4" y1="80" x2="100" y2="100" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="100" y1="100" x2="134.6" y2="80" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+      <line x1="134.6" y1="80" x2="165.8" y2="62" stroke="#E6AAAA" stroke-width="0.75" stroke-linecap="round" stroke-opacity="0.34"/>
+    </g>
+    <!-- Outer & relay geometric nodes -->
+    <g id="h-logo-nodes">
+      <circle cx="100" cy="24" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="100" cy="24" r="4.5" fill="url(#hNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="165.8" cy="62" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="165.8" cy="62" r="5.5" fill="url(#hNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="164.4" cy="60.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="165.8" cy="138" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="165.8" cy="138" r="4.5" fill="url(#hNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="100" cy="176" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="100" cy="176" r="5.5" fill="url(#hNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="98.6" cy="174.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="34.2" cy="138" r="6.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="34.2" cy="138" r="4.5" fill="url(#hNodeWine)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="34.2" cy="62" r="7.5" fill="#121212" fill-opacity="0.90"/>
+      <circle cx="34.2" cy="62" r="5.5" fill="url(#hNodeBright)" stroke="#393939" stroke-opacity="0.48" stroke-width="0.8"/>
+      <circle cx="32.8" cy="60.6" r="1.3" fill="#F0CECE" fill-opacity="0.72"/>
+      <circle cx="134.6" cy="80" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="134.6" cy="80" r="6.1" fill="url(#hNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="133" cy="78.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+      <circle cx="100" cy="140" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="100" cy="140" r="6.1" fill="url(#hNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="98.4" cy="138.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+      <circle cx="65.4" cy="80" r="8.2" fill="#121212" fill-opacity="0.92"/>
+      <circle cx="65.4" cy="80" r="6.1" fill="url(#hNodeBright)" stroke="#D43B3B" stroke-opacity="0.45" stroke-width="0.9"/>
+      <circle cx="63.8" cy="78.4" r="1.5" fill="#F6DFDF" fill-opacity="0.78"/>
+    </g>
+    <!-- Central Sentinel Nexus core -->
+    <g id="h-logo-core">
+      <circle cx="100" cy="100" r="21" fill="#9B0000" fill-opacity="0.15"/>
+      <circle cx="100" cy="100" r="16.2" fill="#121212" fill-opacity="0.94" stroke="#9B0000" stroke-width="1.4" stroke-opacity="0.80"/>
+      <circle cx="100" cy="100" r="10.8" fill="url(#hCoreSphere)" stroke="#D84A4A" stroke-opacity="0.48" stroke-width="0.9"/>
+      <circle cx="100" cy="100" r="3.0" fill="#F3E5E5" fill-opacity="0.92"/>
+      <circle cx="96.8" cy="96.4" r="1.4" fill="#FFFFFF" fill-opacity="0.52"/>
+    </g>
+    </g>
 
-      <rect x="616" y="0" width="212" height="32" rx="8" fill="#172033" stroke="#64748b" stroke-opacity="0.6"/>
-      <text x="722" y="21" text-anchor="middle" fill="#cbd5e1">6 Provider Integrations</text>
+    <!-- Typography Lockup -->
+    <g id="hero-typography">
+      <text x="274" y="106" fill="#9E9E9E" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="3.6">SELF-HOSTED · BYOK · OPEN SOURCE</text>
+      <text x="270" y="176" fill="#FFFFFF" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.4">LLM SENTINEL</text>
+      <text x="273" y="224" fill="#E6E6E6" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="3.4">GATEWAY</text>
+      <rect x="274" y="254" width="44" height="3.5" rx="1.75" fill="url(#hAccentBar)"/>
+      <text x="332" y="261" fill="#BDBDBD" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">YOUR KEYS. YOUR PROVIDERS. YOUR GATEWAY.</text>
+    </g>
+
+    <!-- Frosted-Glass Request Flow Card (preserved layout: APP -> SENTINEL GATEWAY -> Providers) -->
+    <g id="hero-request-flow" transform="translate(814 72)">
+      <!-- Outer Frosted-Glass Container (exact rx=16) -->
+      <rect x="0" y="0" width="336" height="216" rx="16" fill="url(#hGlassPanelFill)" stroke="url(#hGlassPanelBorder)" stroke-width="1" filter="url(#hCardShadow)"/>
+      <!-- Subtle Glass Reflection & Edge Light -->
+      <rect x="1" y="1" width="334" height="214" rx="15" fill="url(#hGlassSheen)"/>
+      <path d="M 20 1.2 H 215" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" stroke-linecap="round"/>
+
+      <!-- Panel Header -->
+      <text x="22" y="30" fill="#8C8C8C" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2.4">REQUEST FLOW</text>
+      <circle cx="310" cy="26" r="3" fill="#9B0000"/>
+      <circle cx="310" cy="26" r="6" fill="#9B0000" fill-opacity="0.22"/>
+
+      <!-- Node 1: APP (rx=16) -->
+      <g filter="url(#hNodeShadow)">
+        <rect x="22" y="52" width="84" height="44" rx="16" fill="url(#hNodeGlassFill)" stroke="url(#hNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 38 52.7 H 90" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.85" stroke-linecap="round"/>
+        <text x="64" y="78" fill="#F2F2F2" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.2">APP</text>
+      </g>
+
+      <!-- Active Wine-Red Connector: APP -> SENTINEL GATEWAY -->
+      <g id="hero-conn-primary">
+        <circle cx="111" cy="74" r="2.2" fill="#9B0000"/>
+        <path d="M 113 74 H 143" stroke="#B31010" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 138 69 L 144.5 74 L 138 79" fill="none" stroke="#C81E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Node 2: Central SENTINEL GATEWAY (elevated wine-red glass accent, rx=16) -->
+      <g filter="url(#hNodeShadow)">
+        <rect x="148" y="45" width="166" height="58" rx="16" fill="url(#hSentinelGlassFill)" stroke="url(#hSentinelGlassBorder)" stroke-width="1"/>
+        <path d="M 166 45.7 H 296" stroke="#E06060" stroke-opacity="0.26" stroke-width="0.9" stroke-linecap="round"/>
+        <text x="231" y="70" fill="#FFFFFF" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.1">SENTINEL</text>
+        <text x="231" y="86" fill="#D5B2B2" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="600" letter-spacing="2.2">GATEWAY</text>
+      </g>
+
+      <!-- Downstream Routing Bus: SENTINEL GATEWAY -> Providers -->
+      <g id="hero-conn-providers" fill="none" stroke="#6E6E6E" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 231 103 V 126"/>
+        <path d="M 68 148 V 132 Q 68 126 74 126 H 262 Q 268 126 268 132 V 148"/>
+        <path d="M 168 126 V 148"/>
+      </g>
+      <circle cx="231" cy="126" r="2.6" fill="#9B0000" stroke="#1E1E1E" stroke-width="1"/>
+      <circle cx="68" cy="148" r="2" fill="#7A7A7A"/>
+      <circle cx="168" cy="148" r="2" fill="#7A7A7A"/>
+      <circle cx="268" cy="148" r="2" fill="#7A7A7A"/>
+
+      <!-- Nodes 3-5: Provider Cards (all rx=16) -->
+      <g filter="url(#hNodeShadow)">
+        <rect x="22" y="152" width="92" height="38" rx="16" fill="url(#hNodeGlassFill)" stroke="url(#hNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 38 152.7 H 98" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="0.8" stroke-linecap="round"/>
+        <text x="68" y="174.5" fill="#DCDCDC" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="600" letter-spacing="0.7">PROVIDER A</text>
+
+        <rect x="122" y="152" width="92" height="38" rx="16" fill="url(#hNodeGlassFill)" stroke="url(#hNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 138 152.7 H 198" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="0.8" stroke-linecap="round"/>
+        <text x="168" y="174.5" fill="#DCDCDC" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="600" letter-spacing="0.7">PROVIDER B</text>
+
+        <rect x="222" y="152" width="92" height="38" rx="16" fill="url(#hNodeGlassFill)" stroke="url(#hNodeGlassBorder)" stroke-width="1"/>
+        <path d="M 238 152.7 H 298" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="0.8" stroke-linecap="round"/>
+        <text x="268" y="174.5" fill="#DCDCDC" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="600" letter-spacing="0.7">CUSTOM</text>
+      </g>
     </g>
   </g>
+
+  <!-- Crisp Subtle Outer Hairline Border -->
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="15.5" fill="none" stroke="#393939" stroke-opacity="0.42" stroke-width="1"/>
 </svg>
