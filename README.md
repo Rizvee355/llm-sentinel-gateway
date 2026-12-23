@@ -38,9 +38,11 @@
 ## Demo Video
 
 <div align="center">
-  <img src="docs/assets/demo-video-placeholder.svg" alt="LLM Sentinel Gateway — 68-Second Product Introduction Video Preview" width="88%" />
+  <a href="https://github.com/user-attachments/assets/d1f3b18c-0f04-40da-9026-dc85f2e44a69">
+    <img src="docs/assets/demo-video-placeholder.svg" alt="Watch the LLM Sentinel Gateway product demo" width="88%" />
+  </a>
   <br />
-  <sub><strong>Product Introduction Video (68 s · 1920×1080 · 30 FPS · H.264/AAC · 15.6 MB)</strong> — Rendered locally to <code>video-project/output/llm-sentinel-gateway-launch.mp4</code></sub>
+  <sub><strong>▶ Watch Product Introduction Video (68 seconds · 1920×1080)</strong></sub>
 </div>
 
 <br />
