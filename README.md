@@ -53,9 +53,12 @@ The 68-second architectural introduction covers:
 4. **Core Capabilities** — Unified OpenAI-compatible ingress, multi-provider configs, deterministic routing policies, transient-only provider fallback, per-key rate limits & atomic `micro-USD` budget reservations, usage/observability endpoints, and defense-in-depth security & audit logging.
 5. **Developer Control** — End-to-end `curl` call to `POST /v1/chat/completions`, gateway lifecycle transitions, response headers (`X-Request-ID`, `X-Sentinel-Provider`, `X-RateLimit-Remaining`), and fixed-precision `reconciled_cost_micro_usd` settlement.
 
-> **Playing or Hosting the Video on GitHub:** GitHub READMEs do not natively play relative MP4 files via standard HTML `<video>` tags, and no public hosting URL is configured for this repository yet. Because `video-project/output/` is gitignored to keep binary media out of Git history, the rendered MP4 is not included in a fresh clone.
-> - **Render & watch locally:** Run `cd video-project && npm run render` (requires Node.js, Python 3, and FFmpeg) to produce `video-project/output/llm-sentinel-gateway-launch.mp4`, or open the interactive local preview via `cd video-project && npm run dev`.
-> - **Host on GitHub (recommended before publishing):** Either drag-and-drop `llm-sentinel-gateway-launch.mp4` into a GitHub Issue/PR editor and paste the generated `https://github.com/user-attachments/assets/...` URL into this section for native inline playback, or attach the MP4 to a **GitHub Release** and wrap the poster image above in a link to that release asset URL.
+> <a href="https://github.com/user-attachments/assets/d1f3b18c-0f04-40da-9026-dc85f2e44a69">
+>   **▶ Watch the 68-second LLM Sentinel Gateway product demo**
+> </a>
+> The video is hosted on GitHub and is available without cloning the repository.
+> - **Render locally:** Run `cd video-project && npm run render` (requires Node.js, Python 3, and FFmpeg).
+> - **Local preview:** Run `cd video-project && npm run dev`.
 >
 > **Run the live-process terminal verification locally (zero paid provider spend):**
 > ```bash
