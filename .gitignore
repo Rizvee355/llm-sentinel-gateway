@@ -42,3 +42,13 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Video production build & media artifacts (keep source scenes & specs tracked)
+video-project/.hyperframes/
+video-project/output/
+video-project/renders/
+video-project/snapshots/
+video-project/proxies/
+video-project/node_modules/
+video-project/assets/ambient-soundscape.wav
+video-project/assets/ambient-soundscape-raw.wav

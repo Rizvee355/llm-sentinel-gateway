@@ -1,0 +1,235 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #101010; }
+    #s4-wrap { position: absolute; left: 160px; right: 160px; top: 96px; bottom: 96px; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    #s4-header { display: flex; flex-direction: column; gap: 14px; }
+    #s4-eyebrow-row { display: flex; align-items: center; gap: 16px; }
+    #s4-eyebrow { font-size: 16px; font-weight: 600; letter-spacing: 0.26em; color: #b0b0b0; text-transform: uppercase; }
+    #s4-headline { font-size: 46px; font-weight: 800; letter-spacing: -0.015em; color: #ffffff; line-height: 1.12; }
+    #s4-headline-sub { color: #dadada; font-weight: 500; }
+
+    #s4-workspace { width: 1600px; height: 700px; padding: 28px; display: flex; gap: 28px; }
+    #s4-rail { width: 470px; display: flex; flex-direction: column; justify-content: space-between; padding-right: 12px; border-right: 1px solid rgba(255,255,255,0.08); }
+    .s4-nav-item { position: relative; display: flex; align-items: center; gap: 16px; padding: 17px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.04); background: rgba(24,24,24,0.35); color: #a8a8a8; }
+    .s4-nav-num { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: #9a9a9a; width: 28px; }
+    .s4-nav-label { font-size: 20px; font-weight: 600; line-height: 1.2; }
+
+    #s4-stage { position: relative; flex: 1; overflow: hidden; border-radius: 16px; }
+    .s4-panel { position: absolute; inset: 0; padding: 34px 38px; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; }
+    .s4-p-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.09); padding-bottom: 20px; }
+    .s4-p-title { font-size: 34px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; }
+    .s4-p-tag { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: #e2c2c2; background: rgba(95,18,18,0.45); border: 1px solid rgba(184,20,20,0.52); border-radius: 10px; padding: 8px 16px; }
+    .s4-p-desc { font-size: 22px; color: #cfcfcf; line-height: 1.42; margin-top: 16px; }
+
+    .s4-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+    .s4-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+    .s4-box { border-radius: 16px; padding: 22px 24px; background: rgba(20,20,20,0.78); border: 1px solid rgba(255,255,255,0.1); }
+    .s4-box-wine { border-radius: 16px; padding: 22px 24px; background: rgba(46,16,16,0.72); border: 1px solid rgba(184,20,20,0.58); }
+    .s4-k { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #b8b8b8; letter-spacing: 0.08em; text-transform: uppercase; }
+    .s4-v { font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: #ffffff; margin-top: 10px; line-height: 1.35; }
+    .s4-s { font-size: 17px; color: #c4c4c4; margin-top: 8px; line-height: 1.35; }
+    .s4-code { font-family: var(--font-mono); font-size: 18px; line-height: 1.55; color: #e4e4e4; background: rgba(14,14,14,0.86); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 22px 26px; margin-top: 20px; white-space: pre; }
+    .s4-kw { color: #e07070; }
+    .s4-str { color: #d8d8d8; }
+    .s4-flow { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+    .s4-flow-box { flex: 1; border-radius: 14px; padding: 18px 14px; background: rgba(24,24,24,0.85); border: 1px solid rgba(255,255,255,0.12); text-align: center; }
+    .s4-flow-val { font-family: var(--font-mono); font-size: 17.5px; font-weight: 600; color: #ffffff; margin-top: 10px; line-height: 1.3; }
+    .s4-flow-arrow { font-size: 26px; color: #c41818; font-weight: 700; }
+    .s4-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-family: var(--font-mono); font-size: 16px; color: #b8b8b8; }
+  </style>
+
+  <div id="root" data-composition-id="s4-capabilities" data-width="1920" data-height="1080">
+    <canvas id="s4-bg-canvas" class="scene-canvas" data-layout-ignore></canvas>
+
+    <div id="s4-wrap" class="scene-layer">
+      <div id="s4-header" class="clip" data-start="0" data-duration="18.0" data-track-index="1">
+        <div id="s4-eyebrow-row">
+          <div class="accent-bar" style="width: 48px"></div>
+          <div id="s4-eyebrow" data-layout-ignore>CORE CAPABILITIES</div>
+        </div>
+        <div id="s4-headline">BUILT FOR DETERMINISTIC <span id="s4-headline-sub">DEVELOPER CONTROL.</span></div>
+      </div>
+
+      <div id="s4-workspace" class="glass-panel clip" data-start="0.2" data-duration="17.8" data-track-index="2">
+        <div id="s4-rail">
+          <div id="s4-n1" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>01</span><span class="s4-nav-label" data-layout-ignore>OpenAI-Compatible API</span></div>
+          <div id="s4-n2" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>02</span><span class="s4-nav-label" data-layout-ignore>Multiple Provider Configs</span></div>
+          <div id="s4-n3" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>03</span><span class="s4-nav-label" data-layout-ignore>Deterministic Routing</span></div>
+          <div id="s4-n4" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>04</span><span class="s4-nav-label" data-layout-ignore>Provider-Level Fallback</span></div>
+          <div id="s4-n5" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>05</span><span class="s4-nav-label" data-layout-ignore>Rate Limits &amp; Budgets</span></div>
+          <div id="s4-n6" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>06</span><span class="s4-nav-label" data-layout-ignore>Usage &amp; Observability</span></div>
+          <div id="s4-n7" class="s4-nav-item"><span class="s4-nav-num" data-layout-ignore>07</span><span class="s4-nav-label" data-layout-ignore>Security &amp; Audit Logs</span></div>
+        </div>
+
+        <div id="s4-stage">
+          <!-- 01 OpenAI-Compatible API -->
+          <div id="s4-p1" class="s4-panel" data-beat="Cap 1 OpenAI API">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">OpenAI-Compatible API Interface</div><div class="s4-p-tag" data-layout-ignore>SYNC &amp; SSE STREAMING</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Point standard OpenAI SDKs or HTTP clients at one local ingress with normalized request translation and error envelopes.</div>
+              <div class="s4-grid-2">
+                <div class="s4-box-wine"><div class="s4-k" data-layout-ignore>INFERENCE ENDPOINT</div><div class="s4-v" data-layout-ignore>POST /v1/chat/completions</div><div class="s4-s" data-layout-ignore>Sync JSON &amp; text/event-stream SSE with disconnect accounting</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>MODEL DISCOVERY</div><div class="s4-v" data-layout-ignore>GET /v1/models</div><div class="s4-s" data-layout-ignore>Active provider models &amp; routing aliases filtered by key scope</div></div>
+              </div>
+              <div class="s4-code" data-layout-ignore><span class="s4-kw">client</span> = OpenAI(
+  base_url=<span class="s4-str">"http://127.0.0.1:8000/v1"</span>, api_key=<span class="s4-str">"sgw_..."</span>, max_retries=0
+)</div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Headers: X-Request-ID · X-Sentinel-Provider · X-Sentinel-Model</span><span>01 / 07</span></div>
+          </div>
+
+          <!-- 02 Multiple Provider Configurations -->
+          <div id="s4-p2" class="s4-panel" data-beat="Cap 2 Multi Provider">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Multiple Provider Configurations</div><div class="s4-p-tag" data-layout-ignore>6 INTEGRATIONS</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Configure built-in cloud adapters alongside self-hosted or third-party OpenAI-compatible custom providers.</div>
+              <div class="s4-grid-3">
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>OPENAI</div><div class="s4-v" data-layout-ignore>openai</div><div class="s4-s" data-layout-ignore>Bearer · Chat &amp; Models</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>ANTHROPIC</div><div class="s4-v" data-layout-ignore>anthropic</div><div class="s4-s" data-layout-ignore>Translated /v1/messages</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>GOOGLE GEMINI</div><div class="s4-v" data-layout-ignore>gemini</div><div class="s4-s" data-layout-ignore>v1beta · x-goog-api-key</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>AWS BEDROCK</div><div class="s4-v" data-layout-ignore>bedrock</div><div class="s4-s" data-layout-ignore>Converse · IAM Chain</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>OPENROUTER</div><div class="s4-v" data-layout-ignore>openrouter</div><div class="s4-s" data-layout-ignore>Bearer + Attribution</div></div>
+                <div class="s4-box-wine"><div class="s4-k" data-layout-ignore>CUSTOM ENDPOINTS</div><div class="s4-v" data-layout-ignore>custom</div><div class="s4-s" data-layout-ignore>SSRF-validated registration</div></div>
+              </div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Admin Registry: GET /v1/admin/providers · POST /v1/admin/custom-providers</span><span>02 / 07</span></div>
+          </div>
+
+          <!-- 03 Deterministic Provider Routing -->
+          <div id="s4-p3" class="s4-panel" data-beat="Cap 3 Deterministic Routing">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Deterministic Provider Routing</div><div class="s4-p-tag" data-layout-ignore>EXPLICIT ORDER</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Route direct provider:model IDs or administrator-defined target chains — never silent or automatic model substitution.</div>
+              <div class="s4-flow">
+                <div class="s4-flow-box"><div class="s4-k" data-layout-ignore>POLICY ALIAS</div><div class="s4-flow-val" data-layout-ignore>team-default</div></div>
+                <div class="s4-flow-arrow" data-layout-ignore>→</div>
+                <div class="s4-box-wine" style="flex:1;padding:18px 14px;text-align:center"><div class="s4-k" data-layout-ignore>TARGET 1 (PRIMARY)</div><div class="s4-flow-val" data-layout-ignore>openai:gpt-4.1-mini</div></div>
+                <div class="s4-flow-arrow" data-layout-ignore>→</div>
+                <div class="s4-flow-box"><div class="s4-k" data-layout-ignore>TARGET 2 (CONFIGURED)</div><div class="s4-flow-val" data-layout-ignore>anthropic:claude-3-5-haiku</div></div>
+              </div>
+              <div class="s4-code" data-layout-ignore>POST /v1/admin/routing-policies
+{ <span class="s4-kw">"allow_fallback"</span>: true, <span class="s4-kw">"allow_cost_increase_on_fallback"</span>: false }</div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Administrator-configured order · Respects key allowed_models &amp; cost guards</span><span>03 / 07</span></div>
+          </div>
+
+          <!-- 04 Provider-Level Fallback -->
+          <div id="s4-p4" class="s4-panel" data-beat="Cap 4 Provider Fallback">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Provider-Level Fallback</div><div class="s4-p-tag" data-layout-ignore>BOUNDED RETRIES</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Fallback triggers strictly on classified transient failures, while auth, capability, and budget denials fail closed immediately.</div>
+              <div class="s4-grid-2">
+                <div class="s4-box-wine">
+                  <div class="s4-k" data-layout-ignore>TRANSIENT FAILURE → FALLBACK</div>
+                  <div class="s4-v" data-layout-ignore>429 · 503 · 529 · Connect Timeout</div>
+                  <div class="s4-s" data-layout-ignore>Primary rate-limited → steps cleanly to next configured target and records fallback_used: true</div>
+                </div>
+                <div class="s4-box">
+                  <div class="s4-k" data-layout-ignore>NON-RETRYABLE → FAIL CLOSED</div>
+                  <div class="s4-v" data-layout-ignore>401 Auth · 402 Budget · 400 Schema</div>
+                  <div class="s4-s" data-layout-ignore>Never bypasses budget limits, invalid credentials, or allowed_models restrictions</div>
+                </div>
+              </div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Deterministic error classification · Zero silent cost escalation</span><span>04 / 07</span></div>
+          </div>
+
+          <!-- 05 Rate Limits & Budget Admission Controls -->
+          <div id="s4-p5" class="s4-panel" data-beat="Cap 5 Rate & Budget">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Rate Limits &amp; Budget Admission</div><div class="s4-p-tag" data-layout-ignore>PRE-DISPATCH CONTROL</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Enforce per-key throughput ceilings and atomic integer micro-USD budget reservations before any upstream provider is called.</div>
+              <div class="s4-grid-2">
+                <div class="s4-box">
+                  <div class="s4-k" data-layout-ignore>RATE &amp; CONCURRENCY LEASES</div>
+                  <div class="s4-v" data-layout-ignore>RPM Window + In-Flight Cap</div>
+                  <div class="s4-s" data-layout-ignore>Emits X-RateLimit-*, X-Concurrency-*, and Retry-After on HTTP 429</div>
+                </div>
+                <div class="s4-box-wine">
+                  <div class="s4-k" data-layout-ignore>ATOMIC BUDGET ADMISSION</div>
+                  <div class="s4-v" data-layout-ignore>SQLite BEGIN IMMEDIATE</div>
+                  <div class="s4-s" data-layout-ignore>global / user / api_key caps in integer micro-USD · HTTP 402 fail-closed</div>
+                </div>
+              </div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>1 USD = 1,000,000 micro-USD · Idempotent settlement &amp; unknown_outcome holds</span><span>05 / 07</span></div>
+          </div>
+
+          <!-- 06 Usage Accounting & Observability -->
+          <div id="s4-p6" class="s4-panel" data-beat="Cap 6 Observability">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Usage Accounting &amp; Observability</div><div class="s4-p-tag" data-layout-ignore>AUDITABLE LEDGER</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Inspect fixed-precision usage records, health probes, structured logs, and Prometheus metrics from one self-hosted process.</div>
+              <div class="s4-grid-3">
+                <div class="s4-box-wine"><div class="s4-k" data-layout-ignore>USAGE LEDGER</div><div class="s4-v" data-layout-ignore>/v1/admin/usage</div><div class="s4-s" data-layout-ignore>Tokens, pricing version &amp; reconciled micro-USD</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>METRICS &amp; HEALTH</div><div class="s4-v" data-layout-ignore>/v1/admin/metrics</div><div class="s4-s" data-layout-ignore>JSON, Prometheus text, /health &amp; /ready probes</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>STRUCTURED LOGS</div><div class="s4-v" data-layout-ignore>structlog + OTel</div><div class="s4-s" data-layout-ignore>Prompts &amp; credentials scrubbed by default</div></div>
+              </div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Versioned pricing_versions snapshots · Conservative ceiling rounding</span><span>06 / 07</span></div>
+          </div>
+
+          <!-- 07 Security Controls & Audit Logging -->
+          <div id="s4-p7" class="s4-panel" data-beat="Cap 7 Security">
+            <div>
+              <div class="s4-p-head"><div class="s4-p-title">Security Controls &amp; Audit Logging</div><div class="s4-p-tag" data-layout-ignore>DEFENSE IN DEPTH</div></div>
+              <div class="s4-p-desc" data-layout-ignore>Isolate upstream provider secrets from applications with scoped client keys, SSRF hardening, and an immutable audit trail.</div>
+              <div class="s4-grid-2">
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>CLIENT &amp; ADMIN ISOLATION</div><div class="s4-v" data-layout-ignore>HMAC-SHA256 sgw_... Keys</div><div class="s4-s" data-layout-ignore>Scoped permissions, allowed_models &amp; isolated X-Admin-Key</div></div>
+                <div class="s4-box-wine"><div class="s4-k" data-layout-ignore>BYOK CREDENTIAL STORAGE</div><div class="s4-v" data-layout-ignore>Env / Files / IAM or Vault</div><div class="s4-s" data-layout-ignore>Opt-in AES-256-GCM encrypted SQLite vault with key rotation</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>OUTBOUND HARDENING</div><div class="s4-v" data-layout-ignore>SSRF &amp; IP-Pinned Requests</div><div class="s4-s" data-layout-ignore>HTTPS allowlists, no redirects, cloud metadata blocked</div></div>
+                <div class="s4-box"><div class="s4-k" data-layout-ignore>AUDIT TRAIL</div><div class="s4-v" data-layout-ignore>/v1/admin/audit-events</div><div class="s4-s" data-layout-ignore>Redacted security &amp; operational event history per request_id</div></div>
+              </div>
+            </div>
+            <div class="s4-foot" data-layout-ignore><span>Self-hosted security posture · Operator-owned TLS &amp; admin boundaries</span><span>07 / 07</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DURATION = 18.0;
+      const tl = gsap.timeline({ paused: true });
+      const canvas = document.getElementById("s4-bg-canvas");
+      window.SentinelBg.bindToTimeline(canvas, tl, 30.0, DURATION, function () {
+        return { bloomX: 1120, bloomY: 540, bloomStrength: 0.14, waveOpacity: 0.85 };
+      });
+
+      tl.fromTo("#s4-eyebrow-row", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0.08);
+      tl.fromTo("#s4-headline", { opacity: 0, filter: "blur(8px)", y: 10 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.4, ease: "expo.out" }, 0.18);
+      tl.fromTo("#s4-workspace", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.52, ease: "expo.out" }, 0.25);
+
+      const slots = [
+        { s: 0.2, e: 2.65 },
+        { s: 2.65, e: 5.15 },
+        { s: 5.15, e: 7.65 },
+        { s: 7.65, e: 10.15 },
+        { s: 10.15, e: 12.65 },
+        { s: 12.65, e: 15.15 },
+        { s: 15.15, e: 17.6 }
+      ];
+
+      slots.forEach(function (slot, i) {
+        const idx = i + 1;
+        const nav = "#s4-n" + idx;
+        const pan = "#s4-p" + idx;
+        // Activate rail item
+        tl.to(nav, { backgroundColor: "rgba(64, 18, 18, 0.85)", borderColor: "rgba(196, 26, 26, 0.72)", color: "#FFFFFF", duration: 0.24, ease: "power2.out" }, slot.s);
+        tl.to(nav + " .s4-nav-num", { color: "#E06868", duration: 0.24 }, slot.s);
+        // Show panel via blur-swap
+        tl.fromTo(pan, { autoAlpha: 0, filter: "blur(7px)", y: 10 }, { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.32, ease: "expo.out" }, slot.s + 0.04);
+
+        if (i < slots.length - 1) {
+          tl.to(nav, { backgroundColor: "rgba(24, 24, 24, 0.35)", borderColor: "rgba(255, 255, 255, 0.04)", color: "#A8A8A8", duration: 0.22 }, slot.e - 0.18);
+          tl.to(nav + " .s4-nav-num", { color: "#9A9A9A", duration: 0.22 }, slot.e - 0.18);
+          tl.to(pan, { autoAlpha: 0, filter: "blur(6px)", y: -6, duration: 0.22, ease: "power2.in" }, slot.e - 0.22);
+        }
+      });
+
+      tl.to("#s4-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.5, ease: "power3.in" }, 17.45);
+      window.__timelines["s4-capabilities"] = tl;
+    })();
+  </script>
+</template>
