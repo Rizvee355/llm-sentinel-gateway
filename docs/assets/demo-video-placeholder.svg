@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="LLM Sentinel Gateway Launch Demo Video Preview — Coming Soon">
+  <defs>
+    <linearGradient id="vbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f1a"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1f26"/>
+    </linearGradient>
+    <linearGradient id="vaccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="vgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" rx="20" fill="url(#vbg)"/>
+  <rect width="1280" height="720" rx="20" fill="url(#vgrid)"/>
+
+  <!-- Top Status Bar -->
+  <g transform="translate(64, 48)">
+    <rect x="0" y="0" width="296" height="36" rx="18" fill="#0f2922" stroke="#10b981" stroke-opacity="0.6"/>
+    <circle cx="22" cy="18" r="5" fill="#10b981"/>
+    <text x="38" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#34d399">
+      LAUNCH VIDEO · IN PREPARATION
+    </text>
+    <text x="1152" y="23" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#64748b">
+      16:9 · 1080p · ~55s Technical Walkthrough
+    </text>
+  </g>
+
+  <!-- Center Play Badge & Headline -->
+  <g transform="translate(640, 265)" text-anchor="middle">
+    <circle cx="0" cy="0" r="54" fill="#0f172a" stroke="url(#vaccent)" stroke-width="4"/>
+    <polygon points="-14,-22 26,0 -14,22" fill="#10b981"/>
+    <text x="0" y="106" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+          font-size="40" font-weight="800" fill="#f8fafc" letter-spacing="-0.6">
+      LLM Sentinel Gateway — Technical Demo
+    </text>
+    <text x="0" y="146" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+          font-size="20" fill="#94a3b8">
+      Real terminal &amp; Swagger walkthrough · Zero fake dashboards · Zero fabricated metrics
+    </text>
+  </g>
+
+  <!-- 6 Scene Preview Cards -->
+  <g transform="translate(64, 476)" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">
+    <g transform="translate(0, 0)">
+      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">01 · BYOK</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Self-Hosted</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">SQLite + WAL</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">Single-worker</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">Non-root Docker</text>
+    </g>
+    <g transform="translate(194, 0)">
+      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">02 · ROUTING</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">6 Providers</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">Gemini · OpenRouter</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">Bedrock · OpenAI</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">Anthropic · Custom</text>
+    </g>
+    <g transform="translate(388, 0)">
+      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">03 · INGRESS</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">OpenAI API</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">/v1/chat/completions</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">Python &amp; Node SDKs</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">SSE streaming</text>
+    </g>
+    <g transform="translate(582, 0)">
+      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#34d399">04 · BUDGETS</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Atomic Caps</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">BEGIN IMMEDIATE</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">Integer micro-USD</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">402 pre-dispatch</text>
+    </g>
+    <g transform="translate(776, 0)">
+      <rect width="180" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">05 · FALLBACK</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Deterministic</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">429 → secondary</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">401/402 → blocked</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">Cost-increase guard</text>
+    </g>
+    <g transform="translate(970, 0)">
+      <rect width="182" height="164" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="16" y="32" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#38bdf8">06 · SECURITY</text>
+      <text x="16" y="62" font-size="16" font-weight="700" fill="#f1f5f9">Hardened</text>
+      <text x="16" y="88" font-size="13" fill="#94a3b8">AES-256-GCM vault</text>
+      <text x="16" y="108" font-size="13" fill="#94a3b8">SSRF + IP pinning</text>
+      <text x="16" y="128" font-size="13" fill="#94a3b8">Redacted logs/OTEL</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="LLM Sentinel Gateway — Self-Hosted BYOK Multi-Provider LLM Gateway">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#111c30"/>
+      <stop offset="100%" stop-color="#0d2229"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Shield / Sentinel Emblem -->
+  <g transform="translate(88, 76)">
+    <rect x="0" y="0" width="144" height="168" rx="24" fill="#0f172a" stroke="#1e3a5f" stroke-width="2"/>
+    <path d="M72 24 L118 42 V86 C118 117 98 140 72 150 C46 140 26 117 26 86 V42 Z"
+          fill="#0b1f2a" stroke="url(#accent)" stroke-width="3.5"/>
+    <path d="M52 84 L66 98 L94 66" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="72" cy="46" r="4.5" fill="#38bdf8"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <g transform="translate(268, 92)">
+    <text x="0" y="34" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+          font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.8">
+      LLM Sentinel Gateway
+    </text>
+    <text x="0" y="74" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+          font-size="20" font-weight="400" fill="#94a3b8">
+      Self-hosted, BYOK multi-provider LLM gateway built for predictable spending,
+    </text>
+    <text x="0" y="102" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+          font-size="20" font-weight="400" fill="#94a3b8">
+      deterministic routing, and atomic gateway-side budget admission controls.
+    </text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 128)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="184" height="32" rx="8" fill="#0f2922" stroke="#10b981" stroke-opacity="0.5"/>
+      <text x="92" y="21" text-anchor="middle" fill="#34d399">OpenAI-Compatible API</text>
+
+      <rect x="198" y="0" width="186" height="32" rx="8" fill="#0e2436" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <text x="291" y="21" text-anchor="middle" fill="#7dd3fc">Integer micro-USD Math</text>
+
+      <rect x="398" y="0" width="204" height="32" rx="8" fill="#172033" stroke="#64748b" stroke-opacity="0.6"/>
+      <text x="500" y="21" text-anchor="middle" fill="#cbd5e1">Deterministic Fallback</text>
+
+      <rect x="616" y="0" width="212" height="32" rx="8" fill="#172033" stroke="#64748b" stroke-opacity="0.6"/>
+      <text x="722" y="21" text-anchor="middle" fill="#cbd5e1">6 Provider Integrations</text>
+    </g>
+  </g>
+</svg>
