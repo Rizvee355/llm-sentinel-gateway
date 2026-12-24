@@ -220,7 +220,12 @@ class VaultError(SentinelError):
 
 
 class DatabaseUnavailableError(SentinelError):
-    def __init__(self, message: str = "Database is currently unavailable or locked") -> None:
+    def __init__(
+        self,
+        message: str = "Database is currently unavailable or locked",
+        *,
+        reason: str = "unavailable",
+    ) -> None:
         super().__init__(
             message,
             code="database_unavailable",
@@ -228,6 +233,7 @@ class DatabaseUnavailableError(SentinelError):
             retryable=False,
             fallback_eligible=False,
         )
+        self.reason = reason
 
 
 class ProviderError(SentinelError):

@@ -10,11 +10,11 @@
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
-  <a href="https://github.com/Rizvee355/llm-sentinel-gateway/releases"><img src="https://img.shields.io/badge/Release-v0.2.0-0ea5e9" alt="Release v0.2.0" /></a>
+  <a href="https://github.com/Rizvee355/llm-sentinel-gateway/releases"><img src="https://img.shields.io/badge/Release-v0.2.1-0ea5e9" alt="Release v0.2.1" /></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+" />
   <img src="https://img.shields.io/badge/FastAPI-Modular%20Monolith-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/SQLite-WAL%20%2B%20BEGIN%20IMMEDIATE-003B57?logo=sqlite&logoColor=white" alt="SQLite WAL" />
-  <a href="docs/VERIFICATION_MATRIX.md"><img src="https://img.shields.io/badge/Tests-62%20passing%20(non--live)-10b981" alt="62 non-live tests passing" /></a>
+  <a href="docs/VERIFICATION_MATRIX.md"><img src="https://img.shields.io/badge/Tests-71%20passing%20(non--live)-10b981" alt="71 non-live tests passing" /></a>
   <img src="https://img.shields.io/badge/Quality-Ruff%20%C2%B7%20Pyright%20%C2%B7%200%20CVEs-38bdf8" alt="Ruff, Pyright, 0 CVEs" />
 </p>
 
@@ -36,7 +36,7 @@
 
 ---
 
-> **Current Status (`v0.2.0` — Early-Stage Open-Source Release):** All core modules, six provider integrations, OpenAI `/v1/chat/completions` + native Anthropic `/v1/messages` ingress, `tool_calls` normalization, 62 automated non-live tests, live-process terminal E2E verification, standalone wheel packaging, and hardened non-root Docker builds are verified locally ([Verification Matrix](docs/VERIFICATION_MATRIX.md)). Paid live cloud provider smoke tests remain opt-in (`SENTINEL_RUN_LIVE_TESTS=1`). This is an early-stage single-instance SQLite release and has not undergone a third-party penetration test.
+> **Current Status (`v0.2.1` — Early-Stage Open-Source Release):** All core modules, six provider integrations, OpenAI `/v1/chat/completions` + native Anthropic `/v1/messages` ingress, `tool_calls` normalization, 71 automated non-live tests, live-process terminal E2E verification, standalone wheel packaging, and hardened non-root Docker builds are verified locally ([Verification Matrix](docs/VERIFICATION_MATRIX.md)). Paid live cloud provider smoke tests remain opt-in (`SENTINEL_RUN_LIVE_TESTS=1`). This is an early-stage single-instance SQLite release and has not undergone a third-party penetration test.
 
 ---
 
@@ -195,7 +195,7 @@ docker run --rm -p 127.0.0.1:8000:8000 \
   --tmpfs /tmp:size=64m,noexec,nosuid \
   -v sentinel_data:/data \
   --env-file .env \
-  ghcr.io/rizvee355/llm-sentinel-gateway:0.2.0
+  ghcr.io/rizvee355/llm-sentinel-gateway:0.2.1
 ```
 
 ### Verify Health, Readiness & Swagger UI

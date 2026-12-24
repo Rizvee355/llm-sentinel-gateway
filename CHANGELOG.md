@@ -3,6 +3,15 @@
 All notable user-visible changes to LLM Sentinel Gateway are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.2.1] - 2026-12-24
+
+### Fixed
+- **Schema- and Migration-Aware Readiness Probe (`/ready`):** `DatabaseManager.inspect_readiness()` and `GET /ready` now verify all required ORM tables and Alembic head revision state in addition to SQLite connectivity. Empty, partially migrated, or outdated databases return HTTP `503` (`status: "not_ready"`, `checks.database: "schema_not_ready"` or `"migrations_pending"`) without exposing file paths, table names, or revision details.
+- **Sanitized Database `OperationalError` Diagnostics:** `DatabaseManager.session()` and `immediate_transaction()` now classify `OperationalError` causes (`missing_schema`, `lock_timeout`, `file_unavailable`, `operational_error`), emit sanitized structured `database_operational_error` logs using the redacted DBAPI message without bound SQL parameters, and surface distinct safe `503` error messages for unmigrated schemas vs. SQLite lock/unavailability.
+- **Startup Database & Readiness Observability:** `gateway_starting` now logs the resolved SQLite filesystem path (never credentials or query parameters), schema/migration readiness status, Alembic revision alignment, and whether admin authentication is configured, and emits a `gateway_database_not_ready` warning when starting against an unready database.
+- **In-Process Alembic Logging Preservation:** Updated `migrations/env.py` to pass `disable_existing_loggers=False` to `fileConfig()` and updated `configure_logging()` to re-enable `sentinel.*` loggers so programmatic migrations never mute structured application logs.
+- **Admin Authentication Hardening:** Normalized surrounding whitespace and CRLF consistently on `SENTINEL_ADMIN_API_KEY` and `X-Admin-Key`, rejected embedded line breaks, treated whitespace-only configured admin keys as unconfigured (fail-closed `403`), used UTF-8 constant-time `hmac.compare_digest` comparison, and prevented audit-table write failures from replacing `401`/`403` authentication denials with `503` errors.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

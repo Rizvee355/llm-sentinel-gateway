@@ -66,6 +66,11 @@ def configure_logging(settings: Settings) -> None:
         level=level,
         force=True,
     )
+    for name, logger_obj in logging.root.manager.loggerDict.items():
+        if (name == "sentinel" or name.startswith("sentinel.")) and isinstance(
+            logger_obj, logging.Logger
+        ):
+            logger_obj.disabled = False
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:

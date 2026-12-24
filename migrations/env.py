@@ -14,7 +14,7 @@ from sentinel.infrastructure.database.base import Base
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Allow SENTINEL_DATABASE_URL environment override while respecting programmatic config
 env_url = os.environ.get("SENTINEL_DATABASE_URL")

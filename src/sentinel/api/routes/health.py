@@ -35,13 +35,18 @@ async def health() -> HealthResponse:
 
 @router.get("/ready", response_model=ReadinessResponse)
 async def ready(request: Request) -> JSONResponse:
-    """Dependency readiness check verifying database reachability safely."""
+    """Dependency readiness check verifying database connectivity, schema, and migrations safely."""
     db: DatabaseManager = request.app.state.db
     db_ok = db.check_readiness()
+    if db_ok:
+        db_status = "ok"
+    else:
+        readiness = db.inspect_readiness()
+        db_status = readiness.status if not readiness.ready else "unavailable"
     payload = ReadinessResponse(
         status="ready" if db_ok else "not_ready",
         version=__version__,
-        checks=ReadinessChecks(database="ok" if db_ok else "unavailable"),
+        checks=ReadinessChecks(database=db_status),
     )
     http_status = status.HTTP_200_OK if db_ok else status.HTTP_503_SERVICE_UNAVAILABLE
     return JSONResponse(status_code=http_status, content=payload.model_dump())

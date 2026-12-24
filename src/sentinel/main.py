@@ -107,13 +107,30 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        readiness = db_manager.inspect_readiness()
         logger.info(
             "gateway_starting",
             version=__version__,
             env=resolved_settings.env,
             credential_mode=resolved_settings.credential_mode,
             providers=provider_registry.list_providers(),
+            database_path=db_manager.safe_database_path,
+            database_ready=readiness.ready,
+            database_status=readiness.status,
+            alembic_revisions=list(readiness.current_revisions),
+            expected_alembic_revisions=list(readiness.expected_revisions),
+            missing_tables_count=len(readiness.missing_tables),
+            admin_auth_configured=resolved_settings.admin_api_key is not None,
         )
+        if not readiness.ready:
+            logger.warning(
+                "gateway_database_not_ready",
+                database_path=db_manager.safe_database_path,
+                database_status=readiness.status,
+                missing_tables=list(readiness.missing_tables),
+                alembic_revisions=list(readiness.current_revisions),
+                expected_alembic_revisions=list(readiness.expected_revisions),
+            )
         yield
         logger.info("gateway_stopping")
         db_manager.dispose()

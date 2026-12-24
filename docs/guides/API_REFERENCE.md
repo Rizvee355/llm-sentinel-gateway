@@ -51,8 +51,8 @@ All OpenAI/admin/operational errors return a redacted JSON envelope (while `/v1/
 
 ## 3. Operational Endpoints
 
-- **`GET /health`** → `200 {"status": "ok", "version": "0.2.0"}`
-- **`GET /ready`** → `200 {"status": "ready", "version": "0.2.0", "checks": {"database": "ok"}}` or `503 {"status": "not_ready", ...}`
+- **`GET /health`** → `200 {"status": "ok", "version": "0.2.1"}`
+- **`GET /ready`** → `200 {"status": "ready", "version": "0.2.1", "checks": {"database": "ok"}}` or `503 {"status": "not_ready", ...}`
 
 ---
 

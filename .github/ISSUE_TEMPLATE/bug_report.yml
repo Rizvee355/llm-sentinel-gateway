@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Gateway Version & Deployment Mode
-      placeholder: "e.g., v0.2.0 via uv / Docker Compose / pip wheel"
+      placeholder: "e.g., v0.2.1 via uv / Docker Compose / pip wheel"
     validations:
       required: true
   - type: textarea

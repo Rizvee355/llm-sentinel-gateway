@@ -1,6 +1,6 @@
 [project]
 name = "llm-sentinel-gateway"
-version = "0.2.0"
+version = "0.2.1"
 description = "Self-hosted, BYOK multi-provider LLM gateway with OpenAI & Anthropic Messages APIs, atomic micro-USD SQLite budgets, deterministic fallback, and defense-in-depth credential security."
 readme = "README.md"
 license = { text = "Apache-2.0" }

@@ -91,6 +91,18 @@ class Settings(BaseSettings):
             )
         return value
 
+    @field_validator("admin_api_key")
+    @classmethod
+    def validate_admin_api_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
+        normalized = value.get_secret_value().strip()
+        if not normalized:
+            return None
+        if "\r" in normalized or "\n" in normalized:
+            raise ValueError("SENTINEL_ADMIN_API_KEY must not contain embedded line breaks")
+        return SecretStr(normalized)
+
     @model_validator(mode="after")
     def validate_cross_field_invariants(self) -> Settings:
         if self.default_max_output_tokens > self.max_output_tokens_ceiling:

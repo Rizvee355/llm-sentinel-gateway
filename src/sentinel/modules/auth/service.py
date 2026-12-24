@@ -19,6 +19,7 @@ from sentinel.core.exceptions import (
 )
 from sentinel.infrastructure.database import DatabaseManager
 from sentinel.infrastructure.database.models import GatewayApiKeyModel, GatewayUserModel
+from sentinel.infrastructure.logging import get_logger
 from sentinel.modules.audit import AuditService
 from sentinel.modules.auth.crypto import (
     extract_key_prefix,
@@ -34,6 +35,8 @@ from sentinel.modules.auth.models import (
 )
 
 DEFAULT_CLIENT_SCOPES: tuple[str, ...] = ("inference:chat", "models:read")
+
+logger = get_logger(__name__)
 
 
 def _as_utc(dt: datetime | None) -> datetime | None:
@@ -61,24 +64,64 @@ class AuthService:
             return None
         return self._settings.api_key_pepper.get_secret_value()
 
+    def _record_auth_denial_audit(
+        self,
+        *,
+        event_type: str,
+        actor_type: str,
+        request_id: str | None,
+        metadata: dict[str, str],
+        actor_id: str | None = None,
+    ) -> None:
+        """Record a security denial audit event without replacing auth denial on DB failure."""
+        try:
+            self._audit.record(
+                event_type=event_type,
+                actor_type=actor_type,
+                actor_id=actor_id,
+                outcome="denied",
+                request_id=request_id,
+                metadata=metadata,
+            )
+        except DatabaseUnavailableError as exc:
+            logger.warning(
+                "auth_denial_audit_write_failed",
+                event_type=event_type,
+                actor_type=actor_type,
+                request_id=request_id,
+                reason=exc.reason,
+            )
+
     def verify_admin_key(self, provided_key: str | None, *, request_id: str | None = None) -> None:
         """Validate administrative key strictly separated from client inference keys."""
-        if self._settings.admin_api_key is None:
-            self._audit.record(
+        raw_expected = (
+            self._settings.admin_api_key.get_secret_value()
+            if self._settings.admin_api_key is not None
+            else ""
+        )
+        expected = raw_expected.strip()
+        if not expected or "\r" in expected or "\n" in expected:
+            self._record_auth_denial_audit(
                 event_type="admin.auth.denied",
                 actor_type="admin",
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "admin_api_key_not_configured"},
             )
             raise AuthorizationError("Administrative API access is not configured on this instance")
 
-        expected = self._settings.admin_api_key.get_secret_value()
-        if not provided_key or not hmac.compare_digest(provided_key, expected):
-            self._audit.record(
+        normalized_provided = provided_key.strip() if provided_key is not None else ""
+        if (
+            not normalized_provided
+            or "\r" in normalized_provided
+            or "\n" in normalized_provided
+            or not hmac.compare_digest(
+                normalized_provided.encode("utf-8"),
+                expected.encode("utf-8"),
+            )
+        ):
+            self._record_auth_denial_audit(
                 event_type="admin.auth.failed",
                 actor_type="admin",
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "invalid_admin_key"},
             )
@@ -222,10 +265,9 @@ class AuthService:
     ) -> AuthenticatedPrincipal:
         prefix = extract_key_prefix(raw_key)
         if prefix is None:
-            self._audit.record(
+            self._record_auth_denial_audit(
                 event_type="auth.client.failed",
                 actor_type="client",
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "malformed_key_format"},
             )
@@ -239,21 +281,19 @@ class AuthService:
             user = session.get(GatewayUserModel, record.user_id) if record is not None else None
 
         if record is None or not verify_api_key(raw_key, record.key_hash, pepper=self._pepper):
-            self._audit.record(
+            self._record_auth_denial_audit(
                 event_type="auth.client.failed",
                 actor_type="client",
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "unknown_or_mismatched_key"},
             )
             raise AuthenticationError("Invalid gateway API key")
 
         if record.is_revoked:
-            self._audit.record(
+            self._record_auth_denial_audit(
                 event_type="auth.client.failed",
                 actor_type="client",
                 actor_id=record.id,
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "key_revoked", "key_prefix": record.key_prefix},
             )
@@ -262,11 +302,10 @@ class AuthService:
         now = datetime.now(UTC)
         expires_at = _as_utc(record.expires_at)
         if expires_at is not None and expires_at <= now:
-            self._audit.record(
+            self._record_auth_denial_audit(
                 event_type="auth.client.failed",
                 actor_type="client",
                 actor_id=record.id,
-                outcome="denied",
                 request_id=request_id,
                 metadata={"reason": "key_expired", "key_prefix": record.key_prefix},
             )
@@ -294,11 +333,10 @@ class AuthService:
         )
 
         if required_scope and not principal.has_scope(required_scope):
-            self._audit.record(
+            self._record_auth_denial_audit(
                 event_type="auth.client.forbidden",
                 actor_type="client",
                 actor_id=record.id,
-                outcome="denied",
                 request_id=request_id,
                 metadata={"required_scope": required_scope},
             )

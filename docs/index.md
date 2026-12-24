@@ -4,7 +4,7 @@
 
 **Self-hosted, BYOK multi-provider LLM gateway in Python (FastAPI + SQLite) with OpenAI `/v1/chat/completions` & Anthropic `/v1/messages` ingress, `tool_calls` normalization, atomic `micro-USD` pre-dispatch budget reservations, deterministic provider-level fallback, and 100% Apache-2.0 security controls.**
 
-- **Current Release:** `v0.2.0` (early-stage single-instance SQLite release)
+- **Current Release:** `v0.2.1` (early-stage single-instance SQLite release)
 - **License:** [Apache-2.0](https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/LICENSE)
 - **Source Repository:** [github.com/Rizvee355/llm-sentinel-gateway](https://github.com/Rizvee355/llm-sentinel-gateway)
 - **AI-Readable Index:** [llms.txt](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/llms.txt)
@@ -33,4 +33,4 @@
 | [Configuration](guides/CONFIGURATION.md) | All 35 `SENTINEL_*` environment variables and startup invariants |
 | [Security & Limitations](guides/SECURITY_AND_LIMITATIONS.md) | Security controls and explicit boundaries (single-worker SQLite, no multimodal, no upstream billing guarantee) |
 | [Budget Accounting](BUDGET_ACCOUNTING.md) | Deep dive into integer `micro-USD` reservations, settlement, and `unknown_outcome` |
-| [Releases & Roadmap](releases.md) | `v0.2.0` / `v0.1.0` summary and future roadmap |
+| [Releases & Roadmap](releases.md) | `v0.2.1` / `v0.2.0` / `v0.1.0` summary and future roadmap |

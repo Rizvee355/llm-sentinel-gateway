@@ -5,7 +5,7 @@
 - Repository: https://github.com/Rizvee355/llm-sentinel-gateway
 - Documentation Site: https://rizvee355.github.io/llm-sentinel-gateway/
 - License: Apache-2.0 (100% open source; no enterprise paywall for budgets, audit logs, or vault encryption)
-- Current Release: v0.2.0 (early-stage single-instance SQLite architecture)
+- Current Release: v0.2.1 (early-stage single-instance SQLite architecture)
 
 ## Who Should Use It
 

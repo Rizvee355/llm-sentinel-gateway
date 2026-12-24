@@ -6,7 +6,17 @@ Full changelog: [CHANGELOG.md on GitHub](https://github.com/Rizvee355/llm-sentin
 
 ---
 
-## `v0.2.0` — 2026-12-24 (Current Release)
+## `v0.2.1` — 2026-12-24 (Current Release)
+
+### Maintenance & Reliability Hardening
+- **Schema- and Migration-Aware `/ready` Probe:** Verifies all required ORM tables and Alembic head revision state so empty, partially migrated, or outdated SQLite databases return HTTP `503` (`schema_not_ready` / `migrations_pending`) instead of falsely reporting `ready`.
+- **Sanitized Database Error Diagnostics:** Classifies `OperationalError` causes (`missing_schema`, `lock_timeout`, `file_unavailable`, `operational_error`), logs redacted DBAPI details without bound SQL parameters, and returns distinct safe `503` messages without exposing internal database details or secrets.
+- **Startup Database Observability:** Emits the resolved SQLite path, schema/migration readiness state, and admin auth configuration status in `gateway_starting` (plus `gateway_database_not_ready` warnings when unready), and preserves `sentinel.*` logging across in-process Alembic runs.
+- **Admin Auth Hardening:** Normalizes surrounding whitespace/CRLF consistently on `SENTINEL_ADMIN_API_KEY` and `X-Admin-Key`, rejects embedded line breaks, treats whitespace-only configured keys as unconfigured (`403`), uses UTF-8 constant-time `hmac.compare_digest`, and prevents audit-table write failures from replacing `401`/`403` denials with `503`.
+
+---
+
+## `v0.2.0` — 2026-12-24
 
 ### Highlights
 - **Tool / Function Calling (`tool_calls` / `tool_use`):** Request, response, and SSE streaming normalization across OpenAI chat models, Anthropic, OpenRouter, and opt-in custom OpenAI-compatible providers (`supports_tools=true`), with tool schemas counted in pre-dispatch token estimation.
