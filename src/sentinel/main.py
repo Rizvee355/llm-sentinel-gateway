@@ -13,6 +13,7 @@ from sentinel import __version__
 from sentinel.api.errors import register_exception_handlers
 from sentinel.api.middleware import RequestContextMiddleware
 from sentinel.api.routes.admin import router as admin_router
+from sentinel.api.routes.anthropic_messages import router as anthropic_messages_router
 from sentinel.api.routes.health import router as health_router
 from sentinel.api.routes.inference import router as inference_router
 from sentinel.config import Settings
@@ -154,19 +155,74 @@ def create_app(
             allow_origins=resolved_settings.cors_allowed_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-            allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Admin-Key"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "X-Request-ID",
+                "X-Admin-Key",
+                "x-api-key",
+                "anthropic-version",
+            ],
         )
 
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(admin_router)
     app.include_router(inference_router)
+    app.include_router(anthropic_messages_router)
 
     return app
 
 
+def run_migrations(database_url: str | None = None) -> None:
+    """Apply Alembic migrations from bundled wheel assets or repository checkout."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    pkg_dir = Path(__file__).resolve().parent
+    bundled_migrations = pkg_dir / "_migrations"
+    repo_migrations = pkg_dir.parent.parent / "migrations"
+    migrations_dir = bundled_migrations if bundled_migrations.is_dir() else repo_migrations
+    if not migrations_dir.is_dir():
+        raise FileNotFoundError(
+            f"Could not locate Alembic migrations directory (checked {bundled_migrations} "
+            f"and {repo_migrations})"
+        )
+
+    url = database_url or Settings().database_url
+    if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
+        db_file = Path(url.removeprefix("sqlite:///"))
+        if str(db_file):
+            db_file.parent.mkdir(parents=True, exist_ok=True)
+
+    cfg = Config()
+    cfg.set_main_option("script_location", str(migrations_dir))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+
+
 def cli() -> None:
-    """Run the gateway with uvicorn (single worker required for SQLite MVP)."""
+    """Run the gateway (``sentinel-gateway [serve]``) or apply migrations (``migrate``)."""
+    import sys
+
+    args = sys.argv[1:]
+    if args and args[0] == "migrate":
+        run_migrations()
+        return
+    if args and args[0] in ("-h", "--help"):
+        print(
+            "Usage: sentinel-gateway [serve | migrate | --version]\n"
+            "  serve      Start the single-worker Uvicorn server (default)\n"
+            "  migrate    Apply Alembic SQLite migrations to SENTINEL_DATABASE_URL\n"
+            "  --version  Print gateway version and exit"
+        )
+        return
+    if args and args[0] in ("-V", "--version"):
+        print(f"llm-sentinel-gateway {__version__}")
+        return
+
     settings = Settings()
     uvicorn.run(
         "sentinel.main:create_app",

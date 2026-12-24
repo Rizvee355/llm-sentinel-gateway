@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from sentinel.api.dependencies import get_request_id, require_client_scope
-from sentinel.core.exceptions import ValidationError
+from sentinel.core.exceptions import CapabilityUnsupportedError, ValidationError
 from sentinel.core.interfaces.providers import ChatMessage, NormalizedChatRequest
 from sentinel.modules.auth import AuthenticatedPrincipal
 
@@ -19,8 +19,10 @@ router = APIRouter(prefix="/v1", tags=["inference"])
 
 class OpenAIMessage(BaseModel):
     role: Literal["system", "user", "assistant", "tool"]
-    content: str = Field(min_length=1)
+    content: str | list[dict[str, Any]] | None = None
     name: str | None = None
+    tool_call_id: str | None = None
+    tool_calls: list[dict[str, Any]] | None = None
 
 
 class ChatCompletionRequest(BaseModel):
@@ -33,8 +35,51 @@ class ChatCompletionRequest(BaseModel):
     stop: str | list[str] | None = None
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
+    tool_choice: str | dict[str, Any] | None = None
     response_format: dict[str, Any] | None = None
     provider_extensions: dict[str, Any] = Field(default_factory=dict)
+
+
+def _normalize_openai_message(msg: OpenAIMessage) -> ChatMessage:
+    """Normalize an OpenAI message; flatten text arrays and reject multimodal blocks."""
+    text_content = ""
+    if isinstance(msg.content, str):
+        text_content = msg.content
+    elif isinstance(msg.content, list):
+        parts: list[str] = []
+        for block in msg.content:
+            if not isinstance(block, dict):
+                raise ValidationError("Each message content block must be a JSON object")
+            btype = block.get("type")
+            if btype == "text" and isinstance(block.get("text"), str):
+                parts.append(block["text"])
+            else:
+                raise CapabilityUnsupportedError(
+                    f"Multimodal or non-text content block '{btype}' is not supported; "
+                    "only text content blocks are supported",
+                    code="multimodal_unsupported",
+                )
+        text_content = "".join(parts)
+    elif msg.content is None:
+        text_content = ""
+
+    tool_calls = tuple(msg.tool_calls or ())
+    if msg.role == "tool":
+        if not msg.tool_call_id:
+            raise ValidationError("Messages with role 'tool' must specify 'tool_call_id'")
+    elif msg.role == "assistant":
+        if not text_content and not tool_calls:
+            raise ValidationError("Assistant message must contain non-empty content or tool_calls")
+    elif not text_content:
+        raise ValidationError(f"Message with role '{msg.role}' must contain non-empty text content")
+
+    return ChatMessage(
+        role=msg.role,
+        content=text_content,
+        name=msg.name,
+        tool_call_id=msg.tool_call_id,
+        tool_calls=tool_calls,
+    )
 
 
 @router.get("/models")
@@ -123,17 +168,18 @@ async def create_chat_completion(
     else:
         stop_tuple = tuple(payload.stop[:8])
 
+    normalized_messages = tuple(_normalize_openai_message(m) for m in payload.messages)
+
     normalized_req = NormalizedChatRequest(
         model=payload.model,
-        messages=tuple(
-            ChatMessage(role=m.role, content=m.content, name=m.name) for m in payload.messages
-        ),
+        messages=normalized_messages,
         max_tokens=effective_max_tokens,
         temperature=payload.temperature,
         top_p=payload.top_p,
         stop=stop_tuple,
         stream=payload.stream,
         tools=payload.tools,
+        tool_choice=payload.tool_choice,
         response_format=payload.response_format,
         provider_extensions=payload.provider_extensions,
     )
@@ -174,6 +220,13 @@ async def create_chat_completion(
             usage_obj["cache_creation_input_tokens"] = resp.usage.cache_creation_input_tokens
             usage_obj["cache_read_input_tokens"] = resp.usage.cache_read_input_tokens
 
+    message_obj: dict[str, Any] = {
+        "role": "assistant",
+        "content": resp.content if (resp.content or not resp.tool_calls) else None,
+    }
+    if resp.tool_calls:
+        message_obj["tool_calls"] = [dict(tc) for tc in resp.tool_calls]
+
     provider_str = str(resp.provider)
     body: dict[str, Any] = {
         "id": resp.id,
@@ -183,7 +236,7 @@ async def create_chat_completion(
         "choices": [
             {
                 "index": 0,
-                "message": {"role": "assistant", "content": resp.content},
+                "message": message_obj,
                 "finish_reason": resp.finish_reason,
             }
         ],

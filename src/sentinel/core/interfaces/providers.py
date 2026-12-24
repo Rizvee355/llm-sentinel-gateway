@@ -14,8 +14,10 @@ from sentinel.core.models import ModelCapabilities, TokenUsage
 @dataclass(frozen=True, slots=True)
 class ChatMessage:
     role: Literal["system", "user", "assistant", "tool"]
-    content: str
+    content: str = ""
     name: str | None = None
+    tool_call_id: str | None = None
+    tool_calls: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +32,7 @@ class NormalizedChatRequest:
     stop: tuple[str, ...] = ()
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
+    tool_choice: str | dict[str, Any] | None = None
     response_format: dict[str, Any] | None = None
     provider_extensions: dict[str, Any] = field(default_factory=dict)
 
@@ -45,6 +48,7 @@ class NormalizedChatResponse:
     finish_reason: str
     usage: TokenUsage
     latency_ms: int
+    tool_calls: tuple[dict[str, Any], ...] = ()
     raw_provider_metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -59,6 +63,7 @@ class NormalizedStreamChunk:
     finish_reason: str | None = None
     usage: TokenUsage | None = None
     is_final: bool = False
+    delta_tool_calls: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

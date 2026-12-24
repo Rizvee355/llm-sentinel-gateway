@@ -126,7 +126,7 @@ class GeminiAdapter:
             )
         if request.tools and not caps.supports_tools:
             raise CapabilityUnsupportedError(
-                f"Tool calling is not yet supported for Gemini model '{request.model}' in v0.1.0"
+                f"Tool calling is not enabled for Gemini model '{request.model}'"
             )
         if request.max_tokens > caps.max_output_tokens:
             raise CapabilityUnsupportedError(

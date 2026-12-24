@@ -58,7 +58,7 @@ DEFAULT_ANTHROPIC_MODELS: dict[str, ModelCapabilities] = {
         model_id="claude-sonnet-4-20250514",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_top_p=True,
         supports_stop=True,
@@ -74,7 +74,7 @@ DEFAULT_ANTHROPIC_MODELS: dict[str, ModelCapabilities] = {
         model_id="claude-3-7-sonnet-20250219",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_top_p=True,
         supports_stop=True,
@@ -90,7 +90,7 @@ DEFAULT_ANTHROPIC_MODELS: dict[str, ModelCapabilities] = {
         model_id="claude-3-5-haiku-20241022",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_top_p=True,
         supports_stop=True,
@@ -196,6 +196,56 @@ class AnthropicAdapter:
             )
         return caps
 
+    def _translate_tools(self, tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        translated: list[dict[str, Any]] = []
+        for tool in tools:
+            if tool.get("type") == "function" and isinstance(tool.get("function"), dict):
+                fn = tool["function"]
+                name = fn.get("name")
+                if not isinstance(name, str) or not name:
+                    raise ValidationError("Tool definition missing function.name")
+                entry: dict[str, Any] = {
+                    "name": name,
+                    "input_schema": fn.get("parameters")
+                    if isinstance(fn.get("parameters"), dict)
+                    else {"type": "object", "properties": {}},
+                }
+                if isinstance(fn.get("description"), str) and fn["description"]:
+                    entry["description"] = fn["description"]
+                translated.append(entry)
+            elif isinstance(tool.get("name"), str) and isinstance(tool.get("input_schema"), dict):
+                entry = {
+                    "name": tool["name"],
+                    "input_schema": tool["input_schema"],
+                }
+                if isinstance(tool.get("description"), str) and tool["description"]:
+                    entry["description"] = tool["description"]
+                translated.append(entry)
+            else:
+                raise CapabilityUnsupportedError(
+                    "Unsupported tool definition format for Anthropic Messages API"
+                )
+        return translated
+
+    def _translate_tool_choice(self, tool_choice: str | dict[str, Any]) -> dict[str, Any]:
+        if isinstance(tool_choice, str):
+            mapping = {"auto": "auto", "required": "any", "none": "none"}
+            if tool_choice in mapping:
+                return {"type": mapping[tool_choice]}
+            raise ValidationError(f"Unsupported tool_choice value '{tool_choice}' for Anthropic")
+        if isinstance(tool_choice, dict):
+            if tool_choice.get("type") in ("auto", "any", "none"):
+                return {"type": tool_choice["type"]}
+            if tool_choice.get("type") == "tool" and isinstance(tool_choice.get("name"), str):
+                return {"type": "tool", "name": tool_choice["name"]}
+            if tool_choice.get("type") == "function" and isinstance(
+                tool_choice.get("function"), dict
+            ):
+                fn_name = tool_choice["function"].get("name")
+                if isinstance(fn_name, str) and fn_name:
+                    return {"type": "tool", "name": fn_name}
+        raise ValidationError("Unsupported tool_choice object for Anthropic Messages API")
+
     def _build_payload(self, request: NormalizedChatRequest, *, stream: bool) -> dict[str, Any]:
         system_blocks: list[dict[str, Any]] = []
         messages: list[dict[str, Any]] = []
@@ -203,13 +253,53 @@ class AnthropicAdapter:
         for msg in request.messages:
             if msg.role == "system":
                 system_blocks.append({"type": "text", "text": msg.content})
-            elif msg.role in ("user", "assistant"):
-                messages.append(
-                    {
-                        "role": msg.role,
-                        "content": [{"type": "text", "text": msg.content}],
-                    }
-                )
+            elif msg.role == "user":
+                blocks: list[dict[str, Any]] = [{"type": "text", "text": msg.content}]
+                if messages and messages[-1]["role"] == "user":
+                    messages[-1]["content"].extend(blocks)
+                else:
+                    messages.append({"role": "user", "content": blocks})
+            elif msg.role == "assistant":
+                blocks = []
+                if msg.content:
+                    blocks.append({"type": "text", "text": msg.content})
+                for tc in msg.tool_calls:
+                    raw_fn = tc.get("function")
+                    fn: dict[str, Any] = raw_fn if isinstance(raw_fn, dict) else {}
+                    raw_args = fn.get("arguments", "{}")
+                    try:
+                        parsed_input = json.loads(raw_args) if isinstance(raw_args, str) else {}
+                    except ValueError as exc:
+                        raise ValidationError(
+                            "Assistant tool_calls arguments must be valid JSON for Anthropic"
+                        ) from exc
+                    if not isinstance(parsed_input, dict):
+                        parsed_input = {"value": parsed_input}
+                    blocks.append(
+                        {
+                            "type": "tool_use",
+                            "id": str(tc.get("id") or f"toolu_{uuid4().hex[:16]}"),
+                            "name": str(fn.get("name") or ""),
+                            "input": parsed_input,
+                        }
+                    )
+                if not blocks:
+                    raise ValidationError("Assistant message must have text content or tool_calls")
+                messages.append({"role": "assistant", "content": blocks})
+            elif msg.role == "tool":
+                if not msg.tool_call_id:
+                    raise ValidationError(
+                        "Tool result message requires tool_call_id for Anthropic Messages API"
+                    )
+                tool_block: dict[str, Any] = {
+                    "type": "tool_result",
+                    "tool_use_id": msg.tool_call_id,
+                    "content": msg.content,
+                }
+                if messages and messages[-1]["role"] == "user":
+                    messages[-1]["content"].append(tool_block)
+                else:
+                    messages.append({"role": "user", "content": [tool_block]})
             else:
                 raise CapabilityUnsupportedError(
                     f"Message role '{msg.role}' cannot be silently translated for Anthropic "
@@ -247,6 +337,10 @@ class AnthropicAdapter:
             payload["top_p"] = request.top_p
         if request.stop:
             payload["stop_sequences"] = list(request.stop)
+        if request.tools:
+            payload["tools"] = self._translate_tools(request.tools)
+            if request.tool_choice is not None:
+                payload["tool_choice"] = self._translate_tool_choice(request.tool_choice)
 
         anthropic_ext = request.provider_extensions.get("anthropic")
         if isinstance(anthropic_ext, dict):
@@ -410,9 +504,13 @@ class AnthropicAdapter:
                 dispatch_confirmed=True,
             ) from exc
 
-        text, block_types = self._extract_content_blocks(data)
+        text, tool_calls, block_types = self._extract_content_blocks(data)
         raw_stop = data.get("stop_reason")
-        finish_reason = _STOP_REASON_MAP.get(str(raw_stop), "stop") if raw_stop else "stop"
+        finish_reason = (
+            _STOP_REASON_MAP.get(str(raw_stop), "stop")
+            if raw_stop
+            else ("tool_calls" if tool_calls else "stop")
+        )
 
         return NormalizedChatResponse(
             id=str(data.get("id") or f"msg_{uuid4().hex[:24]}"),
@@ -422,6 +520,7 @@ class AnthropicAdapter:
             finish_reason=finish_reason,
             usage=self.normalize_usage(data),
             latency_ms=latency_ms,
+            tool_calls=tool_calls,
             raw_provider_metadata={
                 "anthropic_id": data.get("id"),
                 "stop_reason": raw_stop,
@@ -458,6 +557,8 @@ class AnthropicAdapter:
         # message_delta (output_tokens). Merge both before emitting final chunk.
         start_usage_raw: dict[str, Any] = {}
         delta_output_tokens: int | None = None
+        block_index_to_tool_index: dict[int, int] = {}
+        next_tool_index = 0
 
         try:
             async with client.stream(
@@ -532,6 +633,36 @@ class AnthropicAdapter:
                             usage_obj = msg_obj.get("usage")
                             if isinstance(usage_obj, dict):
                                 start_usage_raw = dict(usage_obj)
+                    elif evt_type == "content_block_start":
+                        cblock = event_data.get("content_block")
+                        b_idx = event_data.get("index")
+                        if (
+                            isinstance(cblock, dict)
+                            and cblock.get("type") == "tool_use"
+                            and isinstance(b_idx, int)
+                        ):
+                            tool_idx = next_tool_index
+                            next_tool_index += 1
+                            block_index_to_tool_index[b_idx] = tool_idx
+                            tool_id = str(cblock.get("id") or f"toolu_{tool_idx}")
+                            tool_name = str(cblock.get("name") or "")
+                            yield NormalizedStreamChunk(
+                                id=chunk_id,
+                                provider=ProviderId.ANTHROPIC.value,
+                                model=request.model,
+                                delta_content="",
+                                finish_reason=None,
+                                usage=None,
+                                is_final=False,
+                                delta_tool_calls=(
+                                    {
+                                        "index": tool_idx,
+                                        "id": tool_id,
+                                        "type": "function",
+                                        "function": {"name": tool_name, "arguments": ""},
+                                    },
+                                ),
+                            )
                     elif evt_type == "content_block_delta":
                         delta = event_data.get("delta")
                         if isinstance(delta, dict) and delta.get("type") == "text_delta":
@@ -545,6 +676,30 @@ class AnthropicAdapter:
                                     finish_reason=None,
                                     usage=None,
                                     is_final=False,
+                                )
+                        elif isinstance(delta, dict) and delta.get("type") == "input_json_delta":
+                            partial = delta.get("partial_json")
+                            b_idx = event_data.get("index")
+                            if (
+                                isinstance(partial, str)
+                                and partial
+                                and isinstance(b_idx, int)
+                                and b_idx in block_index_to_tool_index
+                            ):
+                                yield NormalizedStreamChunk(
+                                    id=chunk_id,
+                                    provider=ProviderId.ANTHROPIC.value,
+                                    model=request.model,
+                                    delta_content="",
+                                    finish_reason=None,
+                                    usage=None,
+                                    is_final=False,
+                                    delta_tool_calls=(
+                                        {
+                                            "index": block_index_to_tool_index[b_idx],
+                                            "function": {"arguments": partial},
+                                        },
+                                    ),
                                 )
                     elif evt_type == "message_delta":
                         delta = event_data.get("delta")
@@ -741,20 +896,41 @@ class AnthropicAdapter:
         )
 
     @staticmethod
-    def _extract_content_blocks(data: dict[str, Any]) -> tuple[str, list[str]]:
+    def _extract_content_blocks(
+        data: dict[str, Any],
+    ) -> tuple[str, tuple[dict[str, Any], ...], list[str]]:
         blocks = data.get("content")
         if not isinstance(blocks, list):
-            return "", []
+            return "", (), []
         texts: list[str] = []
+        tool_calls: list[dict[str, Any]] = []
         block_types: list[str] = []
-        for block in blocks:
+        for idx, block in enumerate(blocks):
             if not isinstance(block, dict):
                 continue
             btype = str(block.get("type") or "unknown")
             block_types.append(btype)
             if btype == "text" and isinstance(block.get("text"), str):
                 texts.append(block["text"])
-        return "".join(texts), block_types
+            elif btype == "tool_use":
+                name = block.get("name")
+                if isinstance(name, str) and name:
+                    raw_input = block.get("input")
+                    args_str = json.dumps(
+                        raw_input if isinstance(raw_input, dict) else {},
+                        separators=(",", ":"),
+                    )
+                    tool_calls.append(
+                        {
+                            "id": str(block.get("id") or f"toolu_{idx}"),
+                            "type": "function",
+                            "function": {
+                                "name": name,
+                                "arguments": args_str,
+                            },
+                        }
+                    )
+        return "".join(texts), tuple(tool_calls), block_types
 
 
 def _is_non_negative_int(value: Any) -> TypeGuard[int]:

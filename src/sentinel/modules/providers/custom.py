@@ -32,6 +32,11 @@ from sentinel.modules.providers.ssrf import (
     resolve_and_validate_custom_endpoint,
     validate_custom_headers,
 )
+from sentinel.modules.providers.tool_normalization import (
+    extract_openai_delta_tool_calls,
+    extract_openai_tool_calls,
+    serialize_openai_message,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,10 +218,7 @@ class CustomOpenAICompatibleAdapter:
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": request.model,
-            "messages": [
-                {"role": m.role, "content": m.content, **({"name": m.name} if m.name else {})}
-                for m in request.messages
-            ],
+            "messages": [serialize_openai_message(m) for m in request.messages],
             "max_tokens": request.max_tokens,
             "stream": stream,
         }
@@ -230,6 +232,8 @@ class CustomOpenAICompatibleAdapter:
             payload["stop"] = list(request.stop)
         if request.tools:
             payload["tools"] = request.tools
+            if request.tool_choice is not None:
+                payload["tool_choice"] = request.tool_choice
         if request.response_format is not None:
             payload["response_format"] = request.response_format
         return payload
@@ -374,8 +378,11 @@ class CustomOpenAICompatibleAdapter:
         first = choices[0] if isinstance(choices, list) and choices else {}
         message = first.get("message") if isinstance(first, dict) else {}
         content = str(message.get("content") or "") if isinstance(message, dict) else ""
+        tool_calls = extract_openai_tool_calls(message)
         finish_reason = (
-            str(first.get("finish_reason") or "stop") if isinstance(first, dict) else "stop"
+            str(first.get("finish_reason") or ("tool_calls" if tool_calls else "stop"))
+            if isinstance(first, dict)
+            else "stop"
         )
 
         return NormalizedChatResponse(
@@ -386,6 +393,7 @@ class CustomOpenAICompatibleAdapter:
             finish_reason=finish_reason,
             usage=self.normalize_usage(data),
             latency_ms=latency_ms,
+            tool_calls=tool_calls,
             raw_provider_metadata={"custom_provider": self._provider_id},
         )
 
@@ -471,15 +479,17 @@ class CustomOpenAICompatibleAdapter:
                         if finish:
                             last_finish_reason = str(finish)
                         delta_text = delta.get("content")
-                        if isinstance(delta_text, str) and delta_text:
+                        delta_tc = extract_openai_delta_tool_calls(delta)
+                        if (isinstance(delta_text, str) and delta_text) or delta_tc:
                             yield NormalizedStreamChunk(
                                 id=chunk_id,
                                 provider=self._provider_id,
                                 model=request.model,
-                                delta_content=delta_text,
+                                delta_content=delta_text if isinstance(delta_text, str) else "",
                                 finish_reason=None,
                                 usage=None,
                                 is_final=False,
+                                delta_tool_calls=delta_tc,
                             )
 
             yield NormalizedStreamChunk(

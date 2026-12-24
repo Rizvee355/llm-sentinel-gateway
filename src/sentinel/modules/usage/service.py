@@ -87,14 +87,26 @@ class UsageRecordView:
     created_at: datetime
 
 
-def estimate_input_tokens(messages: tuple[ChatMessage, ...]) -> int:
+def estimate_input_tokens(
+    messages: tuple[ChatMessage, ...],
+    *,
+    tools: list[dict[str, Any]] | None = None,
+) -> int:
     """Conservative upper-bound token estimate prior to provider dispatch.
 
     Uses a deterministic worst-case character heuristic (~3 chars/token + per-message
     framing overhead) because gateway pre-flight cannot invoke provider-specific
     tokenizers for every model without adding network latency or billable calls.
+    Includes serialized tool definitions and tool-call history so tool-heavy
+    requests cannot under-reserve budget.
     """
-    total_chars = sum(len(m.content) + len(m.role) + len(m.name or "") for m in messages)
+    total_chars = 0
+    for m in messages:
+        total_chars += len(m.content) + len(m.role) + len(m.name or "") + len(m.tool_call_id or "")
+        if m.tool_calls:
+            total_chars += len(json.dumps(m.tool_calls, separators=(",", ":")))
+    if tools:
+        total_chars += len(json.dumps(tools, separators=(",", ":")))
     return max(1, (total_chars + 2) // 3) + (16 * len(messages)) + 32
 
 
@@ -118,7 +130,7 @@ class UsageAndPricingService:
     ) -> PricingVersionView:
         provider_key = validate_provider_key(str(provider))
         if currency != "USD":
-            raise ValidationError("Only 'USD' currency is supported in v0.1.0")
+            raise ValidationError("Only 'USD' currency is currently supported")
         if input_price_per_million_micro_usd < 0 or output_price_per_million_micro_usd < 0:
             raise ValidationError("Pricing rates must be non-negative integer micro-USD")
         if not source.strip():
@@ -241,7 +253,7 @@ class UsageAndPricingService:
     ) -> CostEstimate:
         """Compute upper-bound pre-dispatch cost estimate from active versioned pricing."""
         pricing = self.get_active_pricing(provider, request.model)
-        est_input = estimate_input_tokens(request.messages)
+        est_input = estimate_input_tokens(request.messages, tools=request.tools)
         est_output = request.max_tokens
         est_cost = compute_cost_micro_usd(
             input_tokens=est_input,

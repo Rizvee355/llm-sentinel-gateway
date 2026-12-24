@@ -130,7 +130,7 @@ class BudgetService:
         request_id: str | None = None,
     ) -> BudgetPolicyView:
         if currency != "USD":
-            raise ValidationError("Only 'USD' budget currency is supported in v0.1.0")
+            raise ValidationError("Only 'USD' budget currency is currently supported")
         if limit_micro_usd < 0:
             raise ValidationError("Budget limit must be a non-negative integer micro-USD amount")
         if scope == BudgetScope.GLOBAL and scope_id is not None:

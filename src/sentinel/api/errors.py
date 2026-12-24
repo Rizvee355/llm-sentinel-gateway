@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -42,17 +44,47 @@ def _request_id(request: Request) -> str | None:
     return getattr(request.state, "request_id", None)
 
 
+def _is_anthropic_messages_path(request: Request) -> bool:
+    return request.url.path == "/v1/messages"
+
+
 def error_payload(
     *,
     message: str,
     error_type: str,
     code: str,
     request_id: str | None,
-) -> dict[str, dict[str, str | None]]:
-    """Build an OpenAI-compatible error envelope with redacted message."""
+    anthropic_format: bool = False,
+) -> dict[str, Any]:
+    """Build an OpenAI-compatible (or Anthropic-compatible) error envelope with redacted message."""
+    safe_msg = redact_string(message)
+    if anthropic_format:
+        anthropic_type_map = {
+            ErrorCategory.AUTHENTICATION.value: "authentication_error",
+            ErrorCategory.AUTHORIZATION.value: "permission_error",
+            ErrorCategory.POLICY_DENIED.value: "permission_error",
+            ErrorCategory.VALIDATION.value: "invalid_request_error",
+            ErrorCategory.CAPABILITY_UNSUPPORTED.value: "invalid_request_error",
+            ErrorCategory.PROVIDER_INVALID_REQUEST.value: "invalid_request_error",
+            ErrorCategory.PRICING_UNAVAILABLE.value: "invalid_request_error",
+            ErrorCategory.NOT_FOUND.value: "not_found_error",
+            ErrorCategory.RATE_LIMIT.value: "rate_limit_error",
+            ErrorCategory.PROVIDER_RATE_LIMIT.value: "rate_limit_error",
+            ErrorCategory.PROVIDER_UNAVAILABLE.value: "overloaded_error",
+            ErrorCategory.BUDGET_EXCEEDED.value: "permission_error",
+        }
+        return {
+            "type": "error",
+            "error": {
+                "type": anthropic_type_map.get(error_type, "api_error"),
+                "message": safe_msg,
+                "code": code,
+            },
+            "request_id": request_id,
+        }
     return {
         "error": {
-            "message": redact_string(message),
+            "message": safe_msg,
             "type": error_type,
             "code": code,
             "request_id": request_id,
@@ -87,6 +119,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error_type=exc.category.value,
                 code=exc.code,
                 request_id=req_id,
+                anthropic_format=_is_anthropic_messages_path(request),
             ),
             headers=headers,
         )
@@ -107,6 +140,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error_type=ErrorCategory.VALIDATION.value,
                 code="invalid_request",
                 request_id=req_id,
+                anthropic_format=_is_anthropic_messages_path(request),
             ),
         )
 
@@ -120,6 +154,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error_type="http_error",
                 code=f"http_{exc.status_code}",
                 request_id=req_id,
+                anthropic_format=_is_anthropic_messages_path(request),
             ),
         )
 
@@ -138,5 +173,6 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error_type=ErrorCategory.INTERNAL.value,
                 code="internal_error",
                 request_id=req_id,
+                anthropic_format=_is_anthropic_messages_path(request),
             ),
         )

@@ -146,6 +146,8 @@ class ActiveGatewayStream:
                 delta["role"] = "assistant"
             if chunk.delta_content:
                 delta["content"] = chunk.delta_content
+            if chunk.delta_tool_calls:
+                delta["tool_calls"] = [dict(tc) for tc in chunk.delta_tool_calls]
             payload: dict[str, Any] = {
                 "id": chunk.id,
                 "object": "chat.completion.chunk",
@@ -222,6 +224,217 @@ class ActiveGatewayStream:
             yield "data: [DONE]\n\n"
         finally:
             # Ensure upstream HTTP/boto3 stream closes immediately on disconnect/error
+            aclose = getattr(self._stream, "aclose", None)
+            if callable(aclose):
+                try:
+                    close_coro = aclose()
+                    if asyncio.iscoroutine(close_coro):
+                        await close_coro
+                except Exception:
+                    logger.warning("stream_upstream_close_error", request_id=self.request_id)
+
+            latency_ms = int((time.perf_counter() - self._started_at) * 1000)
+            self._finalize_accounting(
+                completed_cleanly=completed_cleanly,
+                disconnected=disconnected,
+                stream_error=stream_error,
+                final_usage=final_usage,
+                latency_ms=latency_ms,
+            )
+            self._metrics.dec_active_streams()
+            self._lease.release()
+
+    async def iter_anthropic_sse_events(
+        self,
+        *,
+        is_disconnected: Callable[[], Awaitable[bool]],
+    ) -> AsyncIterator[str]:
+        """Yield Anthropic Messages API typed SSE events with identical accounting guarantees."""
+        self._metrics.inc_active_streams()
+        final_usage: TokenUsage | None = None
+        completed_cleanly = False
+        disconnected = False
+        stream_error: ProviderError | None = None
+        msg_id = (
+            self._first_chunk.id
+            if self._first_chunk.id.startswith("msg_")
+            else f"msg_{self._first_chunk.id.replace('chatcmpl-', '')}"
+        )
+        stop_reason_map = {
+            "stop": "end_turn",
+            "length": "max_tokens",
+            "tool_calls": "tool_use",
+            "content_filter": "refusal",
+        }
+        next_block_index = 0
+        text_block_index: int | None = None
+        tool_block_indices: dict[int, int] = {}
+        open_blocks: set[int] = set()
+        last_finish_reason = "end_turn"
+
+        def _sse(event: str, data: dict[str, Any]) -> str:
+            return f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
+
+        def _emit_chunk(chunk: NormalizedStreamChunk) -> list[str]:
+            nonlocal next_block_index, text_block_index, last_finish_reason
+            frames: list[str] = []
+            if chunk.delta_content:
+                if text_block_index is None:
+                    text_block_index = next_block_index
+                    next_block_index += 1
+                    open_blocks.add(text_block_index)
+                    frames.append(
+                        _sse(
+                            "content_block_start",
+                            {
+                                "type": "content_block_start",
+                                "index": text_block_index,
+                                "content_block": {"type": "text", "text": ""},
+                            },
+                        )
+                    )
+                frames.append(
+                    _sse(
+                        "content_block_delta",
+                        {
+                            "type": "content_block_delta",
+                            "index": text_block_index,
+                            "delta": {"type": "text_delta", "text": chunk.delta_content},
+                        },
+                    )
+                )
+
+            for tc in chunk.delta_tool_calls:
+                tc_idx = int(tc.get("index", 0))
+                raw_fn = tc.get("function")
+                fn: dict[str, Any] = raw_fn if isinstance(raw_fn, dict) else {}
+                if tc_idx not in tool_block_indices:
+                    block_idx = next_block_index
+                    next_block_index += 1
+                    tool_block_indices[tc_idx] = block_idx
+                    open_blocks.add(block_idx)
+                    frames.append(
+                        _sse(
+                            "content_block_start",
+                            {
+                                "type": "content_block_start",
+                                "index": block_idx,
+                                "content_block": {
+                                    "type": "tool_use",
+                                    "id": str(tc.get("id") or f"toolu_{tc_idx}"),
+                                    "name": str(fn.get("name") or ""),
+                                    "input": {},
+                                },
+                            },
+                        )
+                    )
+                args_delta = fn.get("arguments")
+                if isinstance(args_delta, str) and args_delta:
+                    frames.append(
+                        _sse(
+                            "content_block_delta",
+                            {
+                                "type": "content_block_delta",
+                                "index": tool_block_indices[tc_idx],
+                                "delta": {
+                                    "type": "input_json_delta",
+                                    "partial_json": args_delta,
+                                },
+                            },
+                        )
+                    )
+
+            if chunk.is_final and chunk.finish_reason:
+                last_finish_reason = stop_reason_map.get(chunk.finish_reason, "end_turn")
+            return frames
+
+        try:
+            yield _sse(
+                "message_start",
+                {
+                    "type": "message_start",
+                    "message": {
+                        "id": msg_id,
+                        "type": "message",
+                        "role": "assistant",
+                        "content": [],
+                        "model": self.target.model_id,
+                        "stop_reason": None,
+                        "stop_sequence": None,
+                        "usage": {"input_tokens": 0, "output_tokens": 0},
+                    },
+                },
+            )
+
+            if self._first_chunk.usage is not None and self._first_chunk.usage.is_complete:
+                final_usage = self._first_chunk.usage
+            for frame in _emit_chunk(self._first_chunk):
+                yield frame
+
+            if not self._first_chunk.is_final:
+                async for chunk in self._stream:
+                    if await is_disconnected():
+                        disconnected = True
+                        break
+                    if chunk.usage is not None and chunk.usage.is_complete:
+                        final_usage = chunk.usage
+                    for frame in _emit_chunk(chunk):
+                        yield frame
+
+            if not disconnected:
+                for idx in sorted(open_blocks):
+                    yield _sse("content_block_stop", {"type": "content_block_stop", "index": idx})
+                usage_delta: dict[str, Any] = {
+                    "output_tokens": final_usage.completion_tokens
+                    if final_usage is not None and final_usage.completion_tokens is not None
+                    else 0,
+                }
+                if final_usage is not None and final_usage.prompt_tokens is not None:
+                    usage_delta["input_tokens"] = final_usage.prompt_tokens
+                yield _sse(
+                    "message_delta",
+                    {
+                        "type": "message_delta",
+                        "delta": {"stop_reason": last_finish_reason, "stop_sequence": None},
+                        "usage": usage_delta,
+                    },
+                )
+                yield _sse("message_stop", {"type": "message_stop"})
+                completed_cleanly = True
+        except asyncio.CancelledError:
+            disconnected = True
+            raise
+        except ProviderError as err:
+            stream_error = err
+            yield _sse(
+                "error",
+                {
+                    "type": "error",
+                    "error": {
+                        "type": "api_error",
+                        "message": redact_string(err.message),
+                    },
+                },
+            )
+        except Exception as exc:
+            stream_error = ProviderError(
+                f"Stream interrupted unexpectedly ({type(exc).__name__})",
+                provider=str(self.target.provider),
+                category=ErrorCategory.PROVIDER_UNKNOWN,
+                code="stream_interrupted",
+                dispatch_confirmed=True,
+            )
+            yield _sse(
+                "error",
+                {
+                    "type": "error",
+                    "error": {
+                        "type": "api_error",
+                        "message": redact_string(stream_error.message),
+                    },
+                },
+            )
+        finally:
             aclose = getattr(self._stream, "aclose", None)
             if callable(aclose):
                 try:

@@ -35,6 +35,11 @@ from sentinel.modules.providers.security import (
     validate_openrouter_model_id,
     validate_provider_url,
 )
+from sentinel.modules.providers.tool_normalization import (
+    extract_openai_delta_tool_calls,
+    extract_openai_tool_calls,
+    serialize_openai_message,
+)
 
 OPENROUTER_ALLOWED_HOSTS: frozenset[str] = frozenset({"openrouter.ai"})
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
@@ -45,7 +50,7 @@ DEFAULT_OPENROUTER_MODELS: dict[str, ModelCapabilities] = {
         model_id="openai/gpt-4o-mini",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_stream_usage=True,
         max_context_tokens=128_000,
@@ -56,7 +61,7 @@ DEFAULT_OPENROUTER_MODELS: dict[str, ModelCapabilities] = {
         model_id="anthropic/claude-3.5-sonnet",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_stream_usage=True,
         max_context_tokens=200_000,
@@ -67,7 +72,7 @@ DEFAULT_OPENROUTER_MODELS: dict[str, ModelCapabilities] = {
         model_id="google/gemini-2.5-flash",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_stream_usage=True,
         max_context_tokens=1_048_576,
@@ -78,7 +83,7 @@ DEFAULT_OPENROUTER_MODELS: dict[str, ModelCapabilities] = {
         model_id="meta-llama/llama-3.3-70b-instruct",
         supports_streaming=True,
         supports_system_messages=True,
-        supports_tools=False,
+        supports_tools=True,
         supports_temperature=True,
         supports_stream_usage=True,
         max_context_tokens=131_072,
@@ -137,7 +142,7 @@ class OpenRouterAdapter:
             )
         if request.tools and not caps.supports_tools:
             raise CapabilityUnsupportedError(
-                f"Tool calling is not enabled for OpenRouter model '{request.model}' in v0.1.0"
+                f"Tool calling is not enabled for OpenRouter model '{request.model}'"
             )
         if request.max_tokens > caps.max_output_tokens:
             raise CapabilityUnsupportedError(
@@ -149,10 +154,7 @@ class OpenRouterAdapter:
     def _build_payload(self, request: NormalizedChatRequest, *, stream: bool) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": request.model,
-            "messages": [
-                {"role": m.role, "content": m.content, **({"name": m.name} if m.name else {})}
-                for m in request.messages
-            ],
+            "messages": [serialize_openai_message(m) for m in request.messages],
             "max_tokens": request.max_tokens,
             "stream": stream,
         }
@@ -162,6 +164,10 @@ class OpenRouterAdapter:
             payload["top_p"] = request.top_p
         if request.stop:
             payload["stop"] = list(request.stop)
+        if request.tools:
+            payload["tools"] = request.tools
+            if request.tool_choice is not None:
+                payload["tool_choice"] = request.tool_choice
 
         # Preserve OpenRouter-specific routing preferences explicitly without overriding `models`
         # fallback array unless explicitly configured under openrouter extension.
@@ -260,8 +266,11 @@ class OpenRouterAdapter:
         first = choices[0] if isinstance(choices, list) and choices else {}
         message = first.get("message") if isinstance(first, dict) else {}
         content = str(message.get("content") or "") if isinstance(message, dict) else ""
+        tool_calls = extract_openai_tool_calls(message)
         finish_reason = (
-            str(first.get("finish_reason") or "stop") if isinstance(first, dict) else "stop"
+            str(first.get("finish_reason") or ("tool_calls" if tool_calls else "stop"))
+            if isinstance(first, dict)
+            else "stop"
         )
 
         return NormalizedChatResponse(
@@ -272,6 +281,7 @@ class OpenRouterAdapter:
             finish_reason=finish_reason,
             usage=self.normalize_usage(data),
             latency_ms=latency_ms,
+            tool_calls=tool_calls,
             raw_provider_metadata={
                 "openrouter_id": data.get("id"),
                 "served_model": data.get("model"),
@@ -363,15 +373,17 @@ class OpenRouterAdapter:
                         if finish:
                             last_finish_reason = str(finish)
                         delta_text = delta.get("content")
-                        if isinstance(delta_text, str) and delta_text:
+                        delta_tc = extract_openai_delta_tool_calls(delta)
+                        if (isinstance(delta_text, str) and delta_text) or delta_tc:
                             yield NormalizedStreamChunk(
                                 id=chunk_id,
                                 provider=ProviderId.OPENROUTER,
                                 model=request.model,
-                                delta_content=delta_text,
+                                delta_content=delta_text if isinstance(delta_text, str) else "",
                                 finish_reason=None,
                                 usage=None,
                                 is_final=False,
+                                delta_tool_calls=delta_tc,
                             )
 
             yield NormalizedStreamChunk(

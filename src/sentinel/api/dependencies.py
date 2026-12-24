@@ -53,3 +53,36 @@ def require_client_scope(scope: str) -> Callable[..., AuthenticatedPrincipal]:
         return principal
 
     return _dependency
+
+
+def require_anthropic_client_scope(scope: str) -> Callable[..., AuthenticatedPrincipal]:
+    """Authenticate Anthropic-style x-api-key or Bearer gateway API key and verify scope."""
+
+    def _dependency(
+        request: Request,
+        x_api_key: str | None = Header(default=None, alias="x-api-key"),
+        authorization: str | None = Header(default=None, alias="Authorization"),
+        auth_service: AuthService = Depends(get_auth_service),
+    ) -> AuthenticatedPrincipal:
+        raw_key: str | None = None
+        if x_api_key and x_api_key.strip():
+            raw_key = x_api_key.strip()
+        elif authorization and authorization.lower().startswith("bearer "):
+            raw_key = authorization[7:].strip()
+
+        if not raw_key:
+            raise AuthenticationError(
+                "Missing gateway API key (provide 'x-api-key' or 'Authorization: Bearer')"
+            )
+        principal = auth_service.authenticate_client_key(
+            raw_key,
+            required_scope=scope,
+            request_id=get_request_id(request),
+        )
+        structlog.contextvars.bind_contextvars(
+            api_key_id=principal.api_key_id,
+            user_id=principal.user_id,
+        )
+        return principal
+
+    return _dependency
