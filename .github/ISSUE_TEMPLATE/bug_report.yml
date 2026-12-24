@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a reproducible defect in LLM Sentinel Gateway
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. **Never paste real API keys, `sgw_...` keys, `X-Admin-Key`, or vault master keys in issues.**
+  - type: input
+    id: version
+    attributes:
+      label: Gateway Version & Deployment Mode
+      placeholder: "e.g., v0.2.0 via uv / Docker Compose / pip wheel"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior vs. expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps
+      description: Minimal redacted steps, endpoint, and provider adapter involved.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Error Output / Logs
+      description: Paste sanitized HTTP response JSON (including request_id) and redacted server logs.
+      render: text

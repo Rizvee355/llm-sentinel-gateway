@@ -1,0 +1,134 @@
+name: Release, GHCR & PyPI Distribution
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      publish_pypi:
+        description: "Publish to PyPI via Trusted Publishing (requires pypi environment configured)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build-package:
+    name: Verify Quality, Build & Smoke-Test Wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install locked dependencies
+        run: uv sync --frozen --dev
+
+      - name: Run lint, typecheck, audit, and non-live tests
+        run: |
+          uv run ruff format --check src tests migrations scripts
+          uv run ruff check src tests migrations scripts
+          uv run pyright
+          uv run pip-audit --desc --skip-editable
+          uv run pytest -m "not live" -q
+
+      - name: Build wheel and sdist
+        run: uv build
+
+      - name: Smoke-test installed wheel outside repository
+        run: |
+          WHEEL=$(ls dist/*.whl | head -n 1)
+          WORKDIR=$(mktemp -d)
+          cd "$WORKDIR"
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python "$GITHUB_WORKSPACE/$WHEEL"
+          SENTINEL_DATABASE_URL="sqlite:///$WORKDIR/wheel-test.db" \
+            SENTINEL_ADMIN_API_KEY="wheel-smoke-admin-key-1234567890" \
+            SENTINEL_API_KEY_PEPPER="wheel-smoke-pepper-1234567890" \
+            .venv/bin/sentinel-gateway migrate
+          .venv/bin/sentinel-gateway --version
+
+      - name: Generate SHA256SUMS
+        run: sha256sum dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+
+  publish-ghcr:
+    name: Build & Publish Container Image to GHCR
+    runs-on: ubuntu-latest
+    needs: verify-and-build-package
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags & OCI labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish-pypi:
+    name: Publish to PyPI (OIDC Trusted Publishing)
+    runs-on: ubuntu-latest
+    needs: verify-and-build-package
+    if: >-
+      (startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_PYPI_PUBLISH == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_pypi == true)
+    environment:
+      name: pypi
+      url: https://pypi.org/p/llm-sentinel-gateway
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

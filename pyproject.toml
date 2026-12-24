@@ -1,14 +1,28 @@
 [project]
 name = "llm-sentinel-gateway"
-version = "0.1.0"
-description = "Self-hosted, BYOK multi-provider LLM gateway focused on deterministic routing, transparent usage accounting, and enforceable gateway-side budget admission controls."
+version = "0.2.0"
+description = "Self-hosted, BYOK multi-provider LLM gateway with OpenAI & Anthropic Messages APIs, atomic micro-USD SQLite budgets, deterministic fallback, and defense-in-depth credential security."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.12"
 authors = [
     { name = "LLM Sentinel Gateway Maintainers" }
 ]
-keywords = ["llm", "gateway", "fastapi", "byok", "budget", "openai-compatible", "gemini", "openrouter", "bedrock"]
+keywords = [
+    "llm",
+    "llm-gateway",
+    "ai-gateway",
+    "fastapi",
+    "sqlite",
+    "byok",
+    "budget-control",
+    "openai-compatible",
+    "openai",
+    "anthropic",
+    "gemini",
+    "openrouter",
+    "aws-bedrock",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: FastAPI",
@@ -35,6 +49,13 @@ dependencies = [
     "uvicorn[standard]>=0.32.0,<1.0.0",
 ]
 
+[project.urls]
+Homepage = "https://rizvee355.github.io/llm-sentinel-gateway/"
+Documentation = "https://rizvee355.github.io/llm-sentinel-gateway/"
+Repository = "https://github.com/Rizvee355/llm-sentinel-gateway"
+Issues = "https://github.com/Rizvee355/llm-sentinel-gateway/issues"
+Changelog = "https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/CHANGELOG.md"
+
 [dependency-groups]
 dev = [
     "boto3-stubs[bedrock-runtime]>=1.35.0,<2.0.0",
@@ -56,6 +77,17 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sentinel"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "sentinel/_migrations"
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/video-project",
+    "/.github",
+    "/site",
+    "/.coverage",
+]
 
 [tool.ruff]
 target-version = "py312"

@@ -22,6 +22,12 @@ RUN uv sync --frozen --no-dev
 
 FROM python:3.12-slim-bookworm AS runtime
 
+LABEL org.opencontainers.image.title="LLM Sentinel Gateway" \
+      org.opencontainers.image.description="Self-hosted, BYOK multi-provider LLM gateway with OpenAI & Anthropic Messages APIs, atomic micro-USD SQLite budgets, deterministic fallback, and defense-in-depth security." \
+      org.opencontainers.image.source="https://github.com/Rizvee355/llm-sentinel-gateway" \
+      org.opencontainers.image.url="https://rizvee355.github.io/llm-sentinel-gateway/" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/SECURITY.md
+    about: Please report security vulnerabilities privately rather than opening a public issue.
+  - name: Documentation & Guides
+    url: https://rizvee355.github.io/llm-sentinel-gateway/
+    about: Check Getting Started, Provider Setup, API Reference, and Troubleshooting first.
