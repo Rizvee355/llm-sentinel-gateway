@@ -59,13 +59,16 @@ jobs:
           .venv/bin/sentinel-gateway --version
 
       - name: Generate SHA256SUMS
-        run: sha256sum dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+        run: sha256sum dist/*.whl dist/*.tar.gz > SHA256SUMS.txt
 
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v4
         with:
           name: python-dist
-          path: dist/
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
 
   publish-ghcr:
     name: Build & Publish Container Image to GHCR
