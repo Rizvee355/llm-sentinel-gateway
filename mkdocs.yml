@@ -1,0 +1,93 @@
+site_name: LLM Sentinel Gateway
+site_description: >-
+  Self-hosted, BYOK multi-provider LLM gateway in Python (FastAPI + SQLite) with
+  OpenAI /v1/chat/completions & Anthropic /v1/messages ingress, tool_calls normalization,
+  atomic micro-USD pre-dispatch budget reservations, deterministic fallback, and Apache-2.0 security.
+site_url: https://rizvee355.github.io/llm-sentinel-gateway/
+repo_url: https://github.com/Rizvee355/llm-sentinel-gateway
+repo_name: Rizvee355/llm-sentinel-gateway
+copyright: Copyright &copy; 2026 LLM Sentinel Gateway Maintainers — Apache-2.0 License
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: red
+      accent: red
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: red
+      accent: red
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.details
+
+plugins:
+  - search
+
+hooks:
+  - docs/overrides/rewrite_repo_links.py
+
+exclude_docs: |
+  launch/*
+  overrides/*
+
+nav:
+  - Home: index.md
+  - Developer Guides:
+      - Getting Started: guides/GETTING_STARTED.md
+      - Provider Setup: guides/PROVIDER_SETUP.md
+      - Integration Guide: guides/INTEGRATION_GUIDE.md
+      - AI Agent Integration: guides/AI_AGENT_INTEGRATION.md
+      - API Reference: guides/API_REFERENCE.md
+      - Configuration: guides/CONFIGURATION.md
+      - Troubleshooting: guides/TROUBLESHOOTING.md
+      - Security & Limitations: guides/SECURITY_AND_LIMITATIONS.md
+  - Architecture & Security:
+      - Budget Accounting: BUDGET_ACCOUNTING.md
+      - Credential Vault Guide: security/CREDENTIAL_VAULT_GUIDE.md
+      - Maintainer Walkthrough: MAINTAINER_WALKTHROUGH.md
+      - Verification Matrix: VERIFICATION_MATRIX.md
+      - ADRs:
+          - ADR-001 Modular Monolith: adr/ADR-001-modular-monolith.md
+          - ADR-002 SQLite-First Persistence: adr/ADR-002-sqlite-first-persistence.md
+          - ADR-003 Credential Resolution & Vault: adr/ADR-003-credential-resolution-and-vault.md
+          - ADR-004 Provider Adapters & SSRF: adr/ADR-004-provider-adapters-and-ssrf-controls.md
+          - ADR-005 Provider Expansion & Custom SSRF: adr/ADR-005-provider-expansion-and-custom-ssrf-controls.md
+  - Project & Releases:
+      - Releases & Roadmap: releases.md
+      - GitHub Repository: https://github.com/Rizvee355/llm-sentinel-gateway
+      - ARCHITECTURE.md (GitHub): https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/ARCHITECTURE.md
+      - THREAT_MODEL.md (GitHub): https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/THREAT_MODEL.md
+      - SECURITY.md (GitHub): https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/SECURITY.md
+      - llms.txt: https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/llms.txt

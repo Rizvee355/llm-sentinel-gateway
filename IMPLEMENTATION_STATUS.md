@@ -1,6 +1,6 @@
 # Implementation Status — LLM Sentinel Gateway
 
-Last updated: 2026-12-21
+Last updated: 2026-12-24
 
 This document records verified implementation progress, exact commands executed, observed results, defects discovered and fixed, known limitations, and pending external actions.
 
@@ -31,6 +31,7 @@ This document records verified implementation progress, exact commands executed,
 | **Stage 12 (Expansion)** | **Native OpenAI, Native Anthropic, Custom OpenAI-Compatible Providers & SSRF/DNS-Rebinding Controls** | **Complete** | Alembic `0006_custom_providers`, `OpenAIAdapter`, `AnthropicAdapter`, `CustomOpenAICompatibleAdapter`, `CustomProviderService`, `ssrf.py`; Ruff 0 errors, Pyright 0 errors, **58 passed / 5 deselected (live)**, **82% coverage**, `pip-audit` **0 CVEs** |
 | **Stage 13 (Terminal Verification)** | **Full 13-Area Verification Matrix + Live-Process Uvicorn E2E Suite** | **Complete** | Executed `scripts/verify_e2e_terminal.py` (all checks PASS including 16-way live HTTP concurrency burst `3` admitted / `13` denied at `600/1000` micro-USD and all 6 provider transports), Docker restart persistence for users & custom providers, and all 13 areas documented in `docs/VERIFICATION_MATRIX.md` |
 | **Stage 14 (User Docs & Integration)** | **Developer Guides (`docs/guides/`), AI Agent Prompts & Verified Examples** | **Complete** | Audited code/schemas/catalogs against docs (removed nonexistent `gpt-4.1-nano` & `/redoc` claims, documented `.env` vs `os.environ` & `data/` migration prerequisite); reorganized into 8 `docs/guides/` files; live-verified `examples/python_openai_sdk.py` (official `openai` SDK), `examples/node_openai_sdk.mjs` (official `openai` SDK), `examples/curl_examples.sh`, and `php -l examples/laravel_http_client.php` |
+| **Stage 15 (`v0.2.0` Final Release & Distribution)** | **`tool_calls`, Native `/v1/messages` Ingress, Standalone Wheel, GHCR/PyPI CI, MkDocs Material Site, `llms.txt`, Canonical Apache-2.0, `media/demo-video` Branch** | **Complete** | Added `tool_calls`/`tool_use` normalization + `POST /v1/messages` ingress + standalone wheel (`sentinel-gateway migrate`), fixed canonical `Apache-2.0` `LICENSE`, moved `video-project/` to `media/demo-video`, built `mkdocs build --strict` (0 warnings, `sitemap.xml`, `robots.txt`, OpenGraph, `SoftwareSourceCode` JSON-LD), verified **62 passed / 5 deselected (`81%` cov)**, `pip-audit` `0` CVEs, standalone wheel install + boot outside repo, hardened non-root read-only Docker (`uid=10001`), and `scripts/verify_e2e_terminal.py` PASS |
 
 ## Defects Identified and Resolved During Build & Terminal Verification
 1. **Alembic deprecation warning:** Added `path_separator = os` in `alembic.ini`.

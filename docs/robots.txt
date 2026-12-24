@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rizvee355.github.io/llm-sentinel-gateway/sitemap.xml

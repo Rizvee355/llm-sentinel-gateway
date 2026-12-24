@@ -10,6 +10,7 @@ All responses include `X-Request-ID`, `X-Content-Type-Options: nosniff`, and `Ca
 | --- | --- | --- |
 | Operational (`/health`, `/ready`) | None | Safe minimal JSON; never exposes secrets, DSNs, or stack traces. |
 | Public Inference (`/v1/models`, `/v1/chat/completions`) | `Authorization: Bearer sgw_<key>` | Scoped per key (`models:read`, `inference:chat`), optional `allowed_models` and expiry. |
+| Public Anthropic Ingress (`/v1/messages`) | `x-api-key: sgw_<key>` or `Authorization: Bearer sgw_<key>` | Same `inference:chat` scope, allowlists, rate limits, budgets, and audit trail; returns Anthropic error envelopes. |
 | Administrative (`/v1/admin/*`) | `X-Admin-Key: <SENTINEL_ADMIN_API_KEY>` | Strictly isolated from client keys; fails closed (`401`) if `SENTINEL_ADMIN_API_KEY` is unset. |
 
 Interactive Swagger UI is served at `GET /docs` when `SENTINEL_ENV` is `development` or `test` (disabled when `production`). `/redoc` is disabled.
@@ -18,7 +19,7 @@ Interactive Swagger UI is served at `GET /docs` when `SENTINEL_ENV` is `developm
 
 ## 2. Standard Error Envelope & Status Codes
 
-All errors return a redacted JSON envelope:
+All OpenAI/admin/operational errors return a redacted JSON envelope (while `/v1/messages` returns Anthropic's `{"type": "error", "error": {"type": "...", "message": "...", "code": "..."}, "request_id": "..."}` envelope):
 
 ```json
 {
@@ -33,7 +34,7 @@ All errors return a redacted JSON envelope:
 
 | HTTP Status | Typical `code` | Meaning |
 | --- | --- | --- |
-| `400` | `invalid_request`, `capability_unsupported`, `invalid_model_id`, `max_tokens_exceeded` | Schema validation error, unsupported provider capability (e.g., `response_format` on Anthropic or `temperature` on `o3-mini`), or `max_tokens` above `SENTINEL_MAX_OUTPUT_TOKENS_CEILING`. |
+| `400` | `invalid_request`, `capability_unsupported`, `multimodal_unsupported`, `invalid_model_id`, `max_tokens_exceeded` | Schema validation error, unsupported provider capability (e.g., `response_format` on Anthropic, `tools` on Gemini/Bedrock, multimodal blocks), or `max_tokens` above `SENTINEL_MAX_OUTPUT_TOKENS_CEILING`. |
 | `401` | `authentication_failed` | Missing, malformed, unknown, revoked, or expired key; or missing/wrong `X-Admin-Key`. |
 | `402` | `budget_exceeded` | Denied before provider dispatch; never triggers fallback. |
 | `403` | `authorization_failed`, `model_not_allowed`, `policy_denied`, `security_error` | Insufficient scope, model outside key's `allowed_models`, or SSRF/policy violation. |
@@ -50,14 +51,14 @@ All errors return a redacted JSON envelope:
 
 ## 3. Operational Endpoints
 
-- **`GET /health`** → `200 {"status": "ok", "version": "0.1.0"}`
-- **`GET /ready`** → `200 {"status": "ready", "version": "0.1.0", "checks": {"database": "ok"}}` or `503 {"status": "not_ready", ...}`
+- **`GET /health`** → `200 {"status": "ok", "version": "0.2.0"}`
+- **`GET /ready`** → `200 {"status": "ready", "version": "0.2.0", "checks": {"database": "ok"}}` or `503 {"status": "not_ready", ...}`
 
 ---
 
-## 4. Public OpenAI-Compatible Inference Endpoints
+## 4. Public Inference Endpoints (`OpenAI` + `Anthropic Messages`)
 
-> **Endpoint Scope:** Sentinel exposes OpenAI-compatible `GET /v1/models` and `POST /v1/chat/completions` only. It does **not** expose a native Anthropic `/v1/messages` ingress route; Anthropic models are invoked via `/v1/chat/completions` with `"model": "anthropic:<model_id>"`.
+Sentinel exposes **both** OpenAI-compatible inference (`GET /v1/models`, `POST /v1/chat/completions`) and Anthropic Messages API compatible inference (`POST /v1/messages`). Both run through the exact same authentication, rate-limiting, deterministic routing, pricing, atomic `BEGIN IMMEDIATE` budget reservation, and audit pipeline.
 
 ### `GET /v1/models`
 - **Scope:** `models:read`
@@ -67,17 +68,22 @@ All errors return a redacted JSON envelope:
 - **Scope:** `inference:chat`
 - **Request Schema (`ChatCompletionRequest`):**
   - `model` (`str`, required, 1–128 chars): `"provider:model_id"`, bare registered `"model_id"`, or routing policy alias.
-  - `messages` (`list[OpenAIMessage]`, required, 1–256 items): each item has `role` (`"system" | "user" | "assistant" | "tool"`), `content` (`str`, min length 1 — string only, no multimodal arrays), optional `name`.
+  - `messages` (`list[OpenAIMessage]`, required, 1–256 items): each item has `role` (`"system" | "user" | "assistant" | "tool"`), `content` (`str`, text-only block array `[{"type": "text", "text": "..."}]`, or `null` when assistant `tool_calls` is present; non-text media blocks are rejected with `400 multimodal_unsupported`), optional `name`, `tool_call_id` (required for `role="tool"`), and `tool_calls`.
   - `max_tokens` (`int | None`, `>= 1`) / `max_completion_tokens` (`int | None`, `>= 1`): takes `max_completion_tokens` if set, else `max_tokens`, else `SENTINEL_DEFAULT_MAX_OUTPUT_TOKENS`; capped by `SENTINEL_MAX_OUTPUT_TOKENS_CEILING`.
   - `temperature` (`float | None`, `0.0..2.0`), `top_p` (`float | None`, `(0.0..1.0]`), `stop` (`str | list[str] | None`).
   - `stream` (`bool`, default `false`).
   - `response_format` (`dict | None`): supported on OpenAI models and custom providers with `supports_structured_output: true`; explicitly rejected (`400`) on Gemini, OpenRouter, Bedrock, and Anthropic.
-  - `tools` (`list[dict] | None`): rejected (`400`) on Gemini, OpenRouter, Bedrock, Anthropic, OpenAI reasoning models, and custom providers by default; note that responses never return structured `tool_calls`.
+  - `tools` (`list[dict] | None`) & `tool_choice` (`str | dict | None`): supported (sync & SSE `delta.tool_calls`) on OpenAI chat models (`gpt-4.1`, `gpt-4.1-mini`, `gpt-4o`, `gpt-4o-mini`), Anthropic, OpenRouter, and custom providers with `supports_tools: true`; explicitly rejected (`400`) on Gemini, Bedrock, OpenAI reasoning models (`o3-mini`, `o4-mini`), and default custom providers.
   - `provider_extensions` (`dict`, default `{}`): provider-scoped pass-through extensions (e.g., `{"gemini": {"thinkingConfig": ...}}`, `{"anthropic": {"beta": "..."}}`, `{"openrouter": {"route": "..."}}`).
 
 - **Response Headers:** `X-Request-ID`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-Concurrency-Limit`, `X-Concurrency-Active`, `X-Sentinel-Provider`, `X-Sentinel-Model`, `X-Sentinel-Reservation-ID`.
 
-- **Non-Streaming Response (`200 application/json`):**
+### `POST /v1/messages` *(Anthropic Messages API Compatible)*
+- **Auth & Scope:** `x-api-key: sgw_<key>` or `Authorization: Bearer sgw_<key>` with scope `inference:chat` (accepts optional `anthropic-version` header).
+- **Request Schema (`AnthropicMessagesRequest`):** `model`, `max_tokens` (required, `>= 1`), `messages` (`user`/`assistant` with string or `text`/`tool_use`/`tool_result` blocks — rejects `image`/`document` with `400 multimodal_unsupported`), optional `system` (string or `text` blocks), `temperature`, `top_p`, `top_k`, `stop_sequences`, `stream`, `tools` (custom `{name, description, input_schema}`), `tool_choice`, `metadata`.
+- **Response (`200 application/json` or `text/event-stream`):** Returns canonical Anthropic `{"id": "msg_...", "type": "message", "role": "assistant", "content": [...], "stop_reason": "end_turn" | "tool_use" | "max_tokens", "usage": {"input_tokens": ..., "output_tokens": ...}, "sentinel": {...}}`, or typed Anthropic SSE (`message_start`, `content_block_start`, `content_block_delta` (`text_delta` / `input_json_delta`), `content_block_stop`, `message_delta`, `message_stop`).
+
+- **Non-Streaming `/v1/chat/completions` Response (`200 application/json`):**
 ```json
 {
   "id": "chatcmpl-...",

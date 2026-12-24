@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{% if page and page.title %}{{ page.title }} — {% endif %}{{ config.site_name }}" />
+  <meta property="og:description" content="{{ config.site_description }}" />
+  <meta property="og:url" content="{{ page.canonical_url or config.site_url }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{% if page and page.title %}{{ page.title }} — {% endif %}{{ config.site_name }}" />
+  <meta name="twitter:description" content="{{ config.site_description }}" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "LLM Sentinel Gateway",
+    "version": "0.2.0",
+    "description": "Self-hosted, BYOK multi-provider LLM gateway in Python (FastAPI + SQLite) with OpenAI /v1/chat/completions and Anthropic /v1/messages ingress, tool_calls normalization, atomic micro-USD pre-dispatch budget reservations, deterministic provider-level fallback, and defense-in-depth credential security.",
+    "codeRepository": "https://github.com/Rizvee355/llm-sentinel-gateway",
+    "url": "https://rizvee355.github.io/llm-sentinel-gateway/",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.12+, Docker",
+    "operatingSystem": "Linux, macOS, Windows"
+  }
+  </script>
+{% endblock %}

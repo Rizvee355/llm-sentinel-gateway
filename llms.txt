@@ -1,0 +1,57 @@
+# LLM Sentinel Gateway
+
+> Self-hosted, BYOK (Bring Your Own Keys) multi-provider LLM gateway written in Python 3.12+ (FastAPI, SQLAlchemy 2.x, Alembic, SQLite WAL). Provides OpenAI-compatible `/v1/chat/completions`, native Anthropic-compatible `/v1/messages`, exact integer `micro-USD` pre-dispatch budget reservations, deterministic provider-level fallback, and defense-in-depth credential security without requiring PostgreSQL, Redis, or Kubernetes.
+
+- Repository: https://github.com/Rizvee355/llm-sentinel-gateway
+- Documentation Site: https://rizvee355.github.io/llm-sentinel-gateway/
+- License: Apache-2.0 (100% open source; no enterprise paywall for budgets, audit logs, or vault encryption)
+- Current Release: v0.2.0 (early-stage single-instance SQLite architecture)
+
+## Who Should Use It
+
+- Solo developers, homelabs, and small engineering teams who want one self-hosted BYOK endpoint across multiple LLM providers with strict pre-dispatch spend admission and zero external database/cache infrastructure.
+- Teams who want audit logs, scoped `sgw_...` client keys, SSRF hardening, and optional AES-256-GCM credential vaulting under Apache-2.0 without managing PostgreSQL/Redis.
+
+## Supported Interfaces & Capabilities
+
+- **Public Ingress:**
+  - `POST /v1/chat/completions` — OpenAI-compatible sync and SSE streaming chat completions (`Authorization: Bearer sgw_...`), including `tools`, `tool_choice`, `tool_calls` normalization, `role="tool"` (`tool_call_id`), and text-only content block arrays.
+  - `POST /v1/messages` — Anthropic Messages API compatible sync and typed SSE streaming (`x-api-key: sgw_...` or `Authorization: Bearer sgw_...`), including `system`, `tools`, `tool_use`, and `tool_result` translation.
+  - `GET /v1/models` — Scope- and allowlist-filtered model catalog and active routing policy aliases.
+- **Provider Integrations (6 categories):**
+  - Built-in: `gemini` (Google Gemini `v1beta`), `openrouter`, `bedrock` (AWS Bedrock Converse/ConverseStream), `openai`, `anthropic` (native `/v1/messages`).
+  - Dynamic: Custom OpenAI-compatible providers registered via `/v1/admin/custom-providers` (e.g., local Ollama/vLLM or remote inference endpoints).
+- **Tool Calling (`tool_calls` / `tool_use`):** Supported on `openai` (non-reasoning chat models), `anthropic`, `openrouter`, and `custom` (when `supports_tools=true`). Explicitly rejected (`400`) on `gemini`, `bedrock`, and OpenAI reasoning models (`o3-mini`, `o4-mini`).
+- **Budget & Usage Controls:** Fixed-precision integer accounting (`1 USD = 1,000,000 micro-USD`), versioned immutable pricing snapshots, atomic SQLite `BEGIN IMMEDIATE` pre-dispatch reservations across `global`, `user`, and `api_key` scopes (`daily`, `monthly`, `per_request`), idempotent settlement, and conservative `unknown_outcome` holds on post-dispatch timeouts or streaming disconnects.
+- **Security Architecture:** Keyed HMAC-SHA256 client key hashing (`sgw_...`), strictly isolated `X-Admin-Key`, external credential resolution (mounted secret files, `os.environ`, AWS IAM) plus opt-in AES-256-GCM vault with AAD binding and key rotation, hardcoded host allowlists for built-in providers, per-request DNS resolution + IP-pinned outbound URLs + `sni_hostname` + redirect blocking for custom providers, and default secret/prompt redaction in logs and OpenTelemetry spans.
+
+## Explicitly NOT Supported (Hard Boundaries)
+
+- **No multimodal media blocks:** Image (`image_url`, `image`), audio (`input_audio`), and document blocks are explicitly rejected (`400 multimodal_unsupported`) rather than silently dropped.
+- **No automatic model substitution or AI-based routing:** Fallback follows administrator-defined deterministic chains only and never runs on `401` auth errors, `402` budget denials, `400` validation/capability errors, or allowlist violations.
+- **Not a guaranteed upstream provider billing cap:** Gateway budgets enforce pre-dispatch admission and reconciliation locally; always configure upstream provider billing caps/alerts too.
+- **Single-instance, single-worker SQLite only (`--workers 1`):** No Redis, no distributed rate limiting, and no multi-replica coordination.
+- **No web admin UI:** Administration is REST API-only (`/v1/admin/*`) plus FastAPI OpenAPI docs (`/docs` when `SENTINEL_ENV != production`).
+- **No formal penetration test or security certification.**
+
+## Quick Installation
+
+- Local (`uv`, Python 3.12+): `uv sync --frozen --dev && uv run alembic upgrade head && uv run sentinel-gateway`
+- Standalone package CLI: `sentinel-gateway migrate && sentinel-gateway`
+- Docker / GHCR: `docker compose up --build -d` (non-root `uid=10001`, `read_only: true`, `cap_drop: [ALL]`)
+
+## Core Documentation
+
+- [README](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/README.md): Overview, feature matrix, comparison, FAQ, and quick start.
+- [Getting Started](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/GETTING_STARTED.md): Installation, migrations, admin bootstrap, and first request.
+- [Provider Setup](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/PROVIDER_SETUP.md): Credentials, model IDs, capabilities, and SSRF rules for all 6 providers.
+- [API Reference](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/API_REFERENCE.md): All operational, inference (`/v1/chat/completions`, `/v1/messages`, `/v1/models`), and `/v1/admin/*` endpoints.
+- [Configuration Reference](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/CONFIGURATION.md): All `SENTINEL_*` settings and startup invariants.
+- [Integration Guide](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/INTEGRATION_GUIDE.md): Verified Python, Node.js, Laravel/PHP, and cURL examples.
+- [AI Agent Integration](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/AI_AGENT_INTEGRATION.md): Reusable prompts for coding agents migrating direct provider calls to Sentinel.
+- [Security & Limitations](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/guides/SECURITY_AND_LIMITATIONS.md): Security controls and explicit scope boundaries.
+- [Architecture](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/ARCHITECTURE.md): Modular monolith boundaries, sequence flows, and SQLite schema.
+- [Budget Accounting](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/BUDGET_ACCOUNTING.md): Integer `micro-USD` reservations, settlement, and `unknown_outcome` holds.
+- [Threat Model](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/THREAT_MODEL.md): Threat analysis, mitigations, and residual risks.
+- [Security Policy](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/SECURITY.md): Private vulnerability disclosure instructions.
+- [Verification Matrix](https://raw.githubusercontent.com/Rizvee355/llm-sentinel-gateway/main/docs/VERIFICATION_MATRIX.md): Reproducible terminal verification evidence.
