@@ -1,0 +1,67 @@
+/* Scoped homepage hero styling preserving LLM Sentinel Gateway visual identity */
+
+.sentinel-hero {
+  padding: 0.75rem 0 1.5rem;
+}
+
+.sentinel-hero__audience {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: #9b0000;
+}
+
+[data-md-color-scheme="slate"] .sentinel-hero__audience {
+  color: #f87171;
+}
+
+.md-typeset h1.sentinel-hero__headline {
+  margin: 0 0 1rem;
+  font-size: clamp(2.1rem, 4.8vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--md-default-fg-color);
+}
+
+.sentinel-hero__description {
+  margin: 0 0 1.5rem;
+  max-width: 66ch;
+  font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+  line-height: 1.6;
+  color: var(--md-default-fg-color--light);
+}
+
+.sentinel-hero__banner {
+  margin: 0 0 1.25rem;
+}
+
+.sentinel-hero__banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .sentinel-hero {
+    padding: 0.35rem 0 1rem;
+  }
+
+  .sentinel-hero__audience {
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
+  }
+
+  .md-typeset h1.sentinel-hero__headline {
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+
+  .sentinel-hero__description {
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
+  }
+}

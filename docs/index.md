@@ -1,8 +1,11 @@
-# LLM Sentinel Gateway
-
-![LLM Sentinel Gateway](assets/hero-banner.svg)
-
-**Self-hosted, BYOK multi-provider LLM gateway in Python (FastAPI + SQLite) with OpenAI `/v1/chat/completions` & Anthropic `/v1/messages` ingress, `tool_calls` normalization, atomic `micro-USD` pre-dispatch budget reservations, deterministic provider-level fallback, and 100% Apache-2.0 security controls.**
+<section class="sentinel-hero" aria-label="LLM Sentinel Gateway overview">
+  <p class="sentinel-hero__audience">FOR DEVELOPERS &amp; VIBE CODERS</p>
+  <h1 class="sentinel-hero__headline">Your LLM Gateway. Ready to Run.</h1>
+  <p class="sentinel-hero__description">Stop building and maintaining your own LLM infrastructure. Deploy a self-hosted gateway that gives your applications one consistent interface to multiple LLM providers.</p>
+  <div class="sentinel-hero__banner">
+    <img src="assets/hero-banner.svg" alt="LLM Sentinel Gateway" />
+  </div>
+</section>
 
 - **Current Release:** `v0.2.1` (early-stage single-instance SQLite release)
 - **License:** [Apache-2.0](https://github.com/Rizvee355/llm-sentinel-gateway/blob/main/LICENSE)
@@ -13,11 +16,11 @@
 
 ## Core Capabilities
 
-- **Dual Inference Ingress:** OpenAI-compatible `POST /v1/chat/completions` and `GET /v1/models` plus native Anthropic-compatible `POST /v1/messages` (`x-api-key` or `Authorization: Bearer`), supporting sync and SSE streaming.
-- **Tool Calling Normalization:** `tools`, `tool_choice`, `tool_calls`/`tool_use`, and `tool_result` across OpenAI (non-reasoning chat models), Anthropic, OpenRouter, and opt-in Custom OpenAI-Compatible providers.
-- **Six Provider Integrations:** Google Gemini, OpenRouter, AWS Bedrock, OpenAI, Anthropic, and admin-configured Custom OpenAI-Compatible servers (e.g., local Ollama/vLLM or remote endpoints) with per-request DNS validation and IP-pinned SSRF protection.
-- **Atomic `micro-USD` Budget Admission:** Exact integer accounting (`1 USD = 1,000,000 micro-USD`), versioned pricing snapshots (unknown pricing fails closed with `422`), SQLite `BEGIN IMMEDIATE` pre-dispatch reservations across `global`, `user`, and `api_key` scopes, idempotent settlement, and conservative `unknown_outcome` holds on timeouts or stream disconnects.
-- **BYOK Security Without Paywalls:** HMAC-SHA256 hashed client keys (`sgw_...`), isolated `X-Admin-Key`, default external credential resolution plus opt-in AES-256-GCM SQLite vault with AAD binding, and default secret/prompt redaction.
+- **OpenAI & Anthropic API Compatibility:** Expose OpenAI-compatible `POST /v1/chat/completions` and `GET /v1/models` alongside native Anthropic-compatible `POST /v1/messages` (`x-api-key` or `Authorization: Bearer`), with sync, SSE streaming, and normalized tool/function calling (`tools`, `tool_choice`, `tool_calls`/`tool_use`, `tool_result`) on supported providers.
+- **Multiple LLM Providers Through One Gateway:** Route requests across Google Gemini, OpenRouter, AWS Bedrock, OpenAI, Anthropic, and admin-configured Custom OpenAI-Compatible servers (such as local Ollama or vLLM) with per-request DNS validation and IP-pinned SSRF protection.
+- **Bring Your Own API Keys (BYOK) & Security-Focused Credential Handling:** Use your own provider credentials via default external resolution (mounted secret files, environment variables, AWS IAM) or the opt-in AES-256-GCM SQLite vault with AAD binding, backed by HMAC-SHA256 hashed `sgw_...` client keys, isolated `X-Admin-Key`, and default secret/prompt redaction.
+- **Budget Controls & Rate Limiting:** Enforce exact integer `micro-USD` pre-dispatch budget reservations (`1 USD = 1,000,000 micro-USD`) across `global`, `user`, and `api_key` scopes using SQLite `BEGIN IMMEDIATE` transactions, versioned pricing snapshots (unknown pricing fails closed with `422`), and per-key sliding-window RPM and concurrency limits.
+- **Deterministic Provider Fallback:** Define explicit routing policies with bounded retries and policy-preserving provider-level fallback on transient upstream failures—without hidden model substitution or opaque routing heuristics.
 
 ---
 

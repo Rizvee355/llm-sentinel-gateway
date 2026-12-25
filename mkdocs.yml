@@ -37,6 +37,9 @@ theme:
     - search.highlight
     - content.code.copy
 
+extra_css:
+  - stylesheets/home.css
+
 markdown_extensions:
   - admonition
   - tables
