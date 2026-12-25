@@ -1,12 +1,21 @@
-# LLM Sentinel Gateway
+# FOR DEVELOPERS & VIBE CODERS
+
+# Your LLM Gateway. Ready to Run.
+
+Stop building and maintaining your own LLM infrastructure. Deploy a self-hosted gateway that gives your applications one consistent interface to multiple LLM providers.
+
+- OpenAI and Anthropic API compatibility
+- Multiple LLM providers through one gateway
+- Bring your own API keys (BYOK)
+- Budget controls and rate limiting
+- Provider fallback
+- Security-focused credential handling
 
 <div align="center">
 
 <img src="docs/assets/hero-banner.svg" alt="LLM Sentinel Gateway — Self-Hosted BYOK Multi-Provider LLM Gateway" width="100%" />
 
 <br />
-
-**Self-hosted, BYOK multi-provider LLM gateway in Python (FastAPI + SQLite) with OpenAI `/v1/chat/completions` & Anthropic `/v1/messages` ingress, `tool_calls` normalization, atomic `micro-USD` pre-dispatch budget reservations, deterministic provider-level fallback, and 100% Apache-2.0 security controls.**
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
